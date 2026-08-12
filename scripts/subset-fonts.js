@@ -16,18 +16,22 @@ function resolveSource(filename, systemPath) {
   return fs.existsSync(localPath) ? localPath : systemPath;
 }
 
+// Both families are emitted as .woff, because that is the only format the site
+// loads: the @font-face rules in app/globals.css reference .woff, and the OG
+// image route feeds the serif .woff straight to satori, which cannot read
+// woff2. Each family must be subset from its own source — an earlier revision
+// built the serif .woff from Deng.ttf (DengXian, Windows-only), which silently
+// swapped the heading typeface whenever the site was rebuilt on Windows.
 const fontSources = [
   {
     label: 'Noto Serif SC',
     source: resolveSource('NotoSerifSC-VF.ttf', 'C:\\Windows\\Fonts\\NotoSerifSC-VF.ttf'),
-    output: path.join(outputDir, 'noto-serif-sc-subset.woff2'),
-    ogOutput: path.join(outputDir, 'noto-serif-sc-subset.woff'),
-    ogSource: resolveSource('Deng.ttf', 'C:\\Windows\\Fonts\\Deng.ttf'),
+    output: path.join(outputDir, 'noto-serif-sc-subset.woff'),
   },
   {
     label: 'Noto Sans SC',
     source: resolveSource('NotoSansSC-VF.ttf', 'C:\\Windows\\Fonts\\NotoSansSC-VF.ttf'),
-    output: path.join(outputDir, 'noto-sans-sc-subset.woff2'),
+    output: path.join(outputDir, 'noto-sans-sc-subset.woff'),
   },
 ];
 const baseSubsetChars = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join('')
@@ -83,43 +87,60 @@ async function main() {
     await fs.writeFile(textFile, chars, 'utf8');
 
     for (const font of fontSources) {
-      const outputs = [
-        { output: font.output, source: font.source, args: ['--flavor=woff2'] },
-        ...(font.ogOutput ? [{ output: font.ogOutput, source: font.ogSource || font.source, args: ['--flavor=woff'] }] : []),
-      ];
-      const allOutputsExist = (await Promise.all(outputs.map(({ output }) => fs.pathExists(output)))).every(Boolean);
-
       if (!(await fs.pathExists(font.source))) {
-        if (allOutputsExist) {
+        if (await fs.pathExists(font.output)) {
           console.warn(`${font.label} source font not found; keeping existing subset.`);
-          continue;
+        } else {
+          console.warn(`${font.label} source font not found; subset was not generated.`);
         }
-        console.warn(`${font.label} source font not found; subset was not generated.`);
         continue;
       }
 
-      for (const { output, source, args } of outputs) {
-        if (!(await fs.pathExists(source))) {
-          if (await fs.pathExists(output)) {
-            console.warn(`${path.basename(source)} not found; keeping ${path.relative(root, output)}.`);
-          } else {
-            console.warn(`${path.basename(source)} not found; ${path.relative(root, output)} was not generated.`);
-          }
-          continue;
-        }
+      // The Noto source files are variable fonts whose default instance is the
+      // thinnest weight (wght 200 for serif, 100 for sans), so they cannot be
+      // shipped as-is: satori — which renders the OG images from the serif
+      // .woff — has no variable-font support and would fall back to that thin
+      // default. Pin wght=400 and flatten to a static font, matching the
+      // Regular/usWeightClass=400 subsets the site has always served.
+      // Subsetting before instancing keeps this fast (~1s per step instead of
+      // instancing the full 25 MB source) and drops the variation tables,
+      // roughly halving the output.
+      const stem = path.basename(font.output, '.woff');
+      const subsetArgs = [`--text-file=${textFile}`, '--layout-features=*', '--drop-tables+=meta'];
+      const variableSubset = path.join(tempDir, `${stem}-variable.ttf`);
+      const staticSubset = path.join(tempDir, `${stem}-static.ttf`);
 
-        execFileSync('pyftsubset', [
-          source,
-          `--text-file=${textFile}`,
-          ...args,
-          '--layout-features=*',
-          '--drop-tables+=meta',
-          '--output-file=' + output,
+      execFileSync('pyftsubset', [
+        font.source,
+        ...subsetArgs,
+        '--output-file=' + variableSubset,
+      ], { stdio: 'inherit' });
+
+      let flattened = variableSubset;
+      try {
+        execFileSync('fonttools', [
+          'varLib.instancer',
+          variableSubset,
+          'wght=400',
+          '--static',
+          '-o', staticSubset,
         ], { stdio: 'inherit' });
-
-        const size = (await fs.stat(output)).size;
-        console.log(`Wrote ${path.relative(root, output)} (${(size / 1024).toFixed(1)} KB).`);
+        flattened = staticSubset;
+      } catch {
+        // A static source (e.g. a hand-placed .ttf in fonts-src/) has no axes to
+        // pin; subsetting it directly is already correct.
+        console.warn(`${font.label} has no variable axes; using the subset as-is.`);
       }
+
+      execFileSync('pyftsubset', [
+        flattened,
+        ...subsetArgs,
+        '--flavor=woff',
+        '--output-file=' + font.output,
+      ], { stdio: 'inherit' });
+
+      const size = (await fs.stat(font.output)).size;
+      console.log(`Wrote ${path.relative(root, font.output)} (${(size / 1024).toFixed(1)} KB).`);
     }
   } finally {
     await fs.remove(tempDir);
