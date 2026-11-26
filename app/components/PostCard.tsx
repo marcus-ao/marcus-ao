@@ -8,7 +8,6 @@ export type PostCardData = {
   description: string;
   date: string;
   link: string;
-  external?: boolean;
   locale?: string;
   album?: string;
   artist?: string;
@@ -61,15 +60,12 @@ const clockIcon = (
 
 export default function PostCard({ post }: PostCardProps) {
   const cardClassName = "blog-post group grid grid-cols-[200px_minmax(0,1fr)] items-start gap-7 w-full cursor-pointer text-inherit no-underline transition-transform duration-300 ease-[var(--ease-standard)] animate-[fade-up_0.45s_var(--ease-standard)_both] hover:-translate-y-[5px] focus-visible:-translate-y-[5px] motion-reduce:animate-none motion-reduce:transition-none max-[768px]:grid-cols-[150px_minmax(0,1fr)] max-[768px]:gap-5 max-[480px]:grid-cols-1 max-[480px]:gap-4";
-  const isChineseLocale = post.locale?.toLowerCase().startsWith('zh');
-  const externalLabel = isChineseLocale ? '外部' : 'External';
-  const openInNewTabLabel = isChineseLocale ? '在新标签页打开' : 'opens in a new tab';
   const tags = (post.tags ?? []).slice(0, 3);
   const hasAlbumMeta = Boolean(post.album || post.artist || post.albumDate);
-  const hasInfoRow = Boolean(tags.length || post.date || post.readingTime || post.external);
+  const hasInfoRow = Boolean(tags.length || post.date || post.readingTime);
 
-  const content = (
-    <>
+  return (
+    <Link className={cardClassName} href={post.link} lang={post.locale}>
       <div className="max-[480px]:mx-auto max-[480px]:w-full max-[480px]:max-w-[220px]">
         <div className="post-image-frame relative aspect-square w-full overflow-hidden rounded-xl bg-accent">
           <Image
@@ -124,35 +120,9 @@ export default function PostCard({ post }: PostCardProps) {
                 {post.readingTime}
               </span>
             )}
-            {post.external && (
-              <span className="inline-flex items-center rounded-full border border-primary/30 px-2.5 py-0.5 text-[0.72rem] font-semibold uppercase leading-none text-primary">
-                {externalLabel}
-              </span>
-            )}
           </div>
         )}
       </div>
-    </>
-  );
-
-  if (post.external) {
-    return (
-      <a
-        className={cardClassName}
-        href={post.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${post.title} (${openInNewTabLabel})`}
-        lang={post.locale}
-      >
-        {content}
-      </a>
-    );
-  }
-
-  return (
-    <Link className={cardClassName} href={post.link} lang={post.locale}>
-      {content}
     </Link>
   );
 }

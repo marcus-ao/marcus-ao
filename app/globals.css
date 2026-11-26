@@ -474,16 +474,6 @@ html {
   text-transform: capitalize;
 }
 
-.search-result-external {
-  padding: 0.1rem 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted-foreground);
-  font-size: 0.72rem;
-  line-height: 1.2;
-  text-transform: none;
-}
-
 .search-result span:last-child,
 .search-empty {
   color: var(--muted-foreground);

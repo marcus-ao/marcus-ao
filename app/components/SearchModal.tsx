@@ -2,13 +2,12 @@
 
 import Fuse from 'fuse.js';
 import Link from 'next/link';
+import { createPostHref } from '../../lib/site';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 type SearchRecord = {
   section: string;
   slug: string;
-  href: string;
-  external: boolean;
   title: string;
   description: string;
   date: string;
@@ -18,11 +17,9 @@ type SearchRecord = {
 
 type SearchLabels = {
   close: string;
-  external: string;
   loadFailed: string;
   loading: string;
   noResults: string;
-  openInNewTab: string;
   placeholder: string;
   retry: string;
   search: string;
@@ -36,11 +33,9 @@ type SearchModalProps = {
 
 const englishLabels: SearchLabels = {
   close: 'Close search',
-  external: 'External',
   loadFailed: 'Search index could not be loaded.',
   loading: 'Loading...',
   noResults: 'No results',
-  openInNewTab: 'opens in a new tab',
   placeholder: 'Search',
   retry: 'Retry',
   search: 'Search',
@@ -53,11 +48,9 @@ const englishLabels: SearchLabels = {
 
 const chineseLabels: SearchLabels = {
   close: '关闭搜索',
-  external: '外部',
   loadFailed: '无法加载搜索索引。',
   loading: '加载中...',
   noResults: '没有找到结果',
-  openInNewTab: '在新标签页打开',
   placeholder: '搜索文章',
   retry: '重试',
   search: '搜索',
@@ -76,10 +69,8 @@ function isSearchRecord(record: unknown): record is SearchRecord {
   const candidate = record as Partial<SearchRecord>;
 
   return (
-    typeof candidate.section === 'string' &&
+    (candidate.section === 'blog' || candidate.section === 'share') &&
     typeof candidate.slug === 'string' &&
-    typeof candidate.href === 'string' &&
-    typeof candidate.external === 'boolean' &&
     typeof candidate.title === 'string' &&
     typeof candidate.description === 'string' &&
     typeof candidate.date === 'string' &&
@@ -412,54 +403,29 @@ export default function SearchModal({ isChineseLocale = false }: SearchModalProp
               aria-live="polite"
               aria-atomic="true"
             >
-              {results.map((record, index) => {
-                const resultContent = (
-                  <>
-                    <span className="search-result-section text-primary">
-                      {labels.sectionLabels[record.section] || record.section}
-                      {record.external && <span className="search-result-external">{labels.external}</span>}
-                    </span>
-                    <strong>{record.title}</strong>
-                    {record.description && <span>{record.description}</span>}
-                  </>
-                );
-                const resultProps = {
-                  id: `${searchResultsId}-result-${index}`,
-                  className: `search-result ${activeIndex === index ? 'is-active' : ''}`,
-                  role: 'option',
-                  'aria-selected': activeIndex === index,
-                  'aria-label': record.external ? `${record.title} (${labels.openInNewTab})` : record.title,
-                  onClick: () => closeSearch({ restoreFocus: false }),
-                  onFocus: () => setActiveIndex(index),
-                  onPointerEnter: () => setActiveIndex(index),
-                };
-
-                return record.external ? (
-                  <a
-                    key={`${record.section}:${record.slug}`}
-                    ref={(element) => {
-                      resultRefs.current[index] = element;
-                    }}
-                    href={record.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...resultProps}
-                  >
-                    {resultContent}
-                  </a>
-                ) : (
-                  <Link
-                    key={`${record.section}:${record.slug}`}
-                    ref={(element) => {
-                      resultRefs.current[index] = element;
-                    }}
-                    href={record.href}
-                    {...resultProps}
-                  >
-                    {resultContent}
-                  </Link>
-                );
-              })}
+              {results.map((record, index) => (
+                <Link
+                  key={`${record.section}:${record.slug}`}
+                  id={`${searchResultsId}-result-${index}`}
+                  ref={(element) => {
+                    resultRefs.current[index] = element;
+                  }}
+                  href={createPostHref(record.section, record.slug)}
+                  className={`search-result ${activeIndex === index ? 'is-active' : ''}`}
+                  role="option"
+                  aria-selected={activeIndex === index}
+                  aria-label={record.title}
+                  onClick={() => closeSearch({ restoreFocus: false })}
+                  onFocus={() => setActiveIndex(index)}
+                  onPointerEnter={() => setActiveIndex(index)}
+                >
+                  <span className="search-result-section text-primary">
+                    {labels.sectionLabels[record.section] || record.section}
+                  </span>
+                  <strong>{record.title}</strong>
+                  {record.description && <span>{record.description}</span>}
+                </Link>
+              ))}
               {!hasLoaded && !loadFailed && (
                 <p className="search-empty">{labels.loading}</p>
               )}

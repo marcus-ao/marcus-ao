@@ -30,7 +30,6 @@ export interface Frontmatter {
   description?: string;
   image?: string;
   locale?: string;
-  external?: string;
   album?: string;
   artist?: string;
   albumDate?: string;
@@ -73,7 +72,6 @@ export type AdjacentPost = NoteListItem | null;
 export interface IndexedPost extends NoteListItem {
   section: ContentSection;
   href: string;
-  external: boolean;
 }
 
 // --- 内容目录 ---
@@ -263,18 +261,6 @@ function normalizeTextField(value: unknown): string | undefined {
   return normalized || undefined;
 }
 
-function normalizeExternalUrl(value: unknown): string | undefined {
-  const normalized = normalizeTextField(value);
-  if (!normalized) return undefined;
-
-  try {
-    const url = new URL(normalized);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function normalizeFrontmatter(data: Record<string, unknown>, markdown: string, slug: string): Frontmatter {
   const frontmatter = { ...data } as Frontmatter;
   const rawDate = data.date;
@@ -283,7 +269,6 @@ function normalizeFrontmatter(data: Record<string, unknown>, markdown: string, s
   const rawDescription = data.description;
   const rawImage = data.image;
   const rawLocale = data.locale;
-  const rawExternal = data.external;
   const rawAlbum = data.album;
   const rawArtist = data.artist;
   const rawAlbumDate = data.albumDate;
@@ -292,7 +277,6 @@ function normalizeFrontmatter(data: Record<string, unknown>, markdown: string, s
   frontmatter.description = normalizeTextField(rawDescription);
   frontmatter.image = normalizeTextField(rawImage);
   frontmatter.locale = normalizeTextField(rawLocale);
-  frontmatter.external = normalizeExternalUrl(rawExternal);
   frontmatter.album = normalizeTextField(rawAlbum);
   frontmatter.artist = normalizeTextField(rawArtist);
   frontmatter.albumDate = normalizeTextField(rawAlbumDate);
@@ -856,8 +840,7 @@ export async function getSortedPostsData(section: ContentSection): Promise<NoteL
 }
 
 export async function getAdjacentPosts(section: ContentSection, slug: string): Promise<{ previous: AdjacentPost; next: AdjacentPost }> {
-  const posts = (await getSortedPostsData(section))
-    .filter(post => !post.frontmatter.external);
+  const posts = await getSortedPostsData(section);
   const index = posts.findIndex(post => post.slug === slug);
 
   if (index === -1) {
@@ -875,16 +858,11 @@ export async function getAllIndexedPosts(): Promise<IndexedPost[]> {
   const groupedPosts = await Promise.all(sections.map(async (section) => {
     const posts = await getSortedPostsData(section);
 
-    return posts.map((post): IndexedPost => {
-      const externalHref = post.frontmatter.external;
-      const external = Boolean(externalHref);
-      return {
-        ...post,
-        section,
-        href: externalHref || createPostHref(section, post.slug),
-        external,
-      };
-    });
+    return posts.map((post): IndexedPost => ({
+      ...post,
+      section,
+      href: createPostHref(section, post.slug),
+    }));
   }));
 
   return groupedPosts

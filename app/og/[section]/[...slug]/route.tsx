@@ -55,7 +55,7 @@ export async function GET(_request: Request, { params }: Props) {
   const slugPath = resolvedParams.slug.join('/');
   const post = await getPostData(section, slugPath);
 
-  if (!post || post.frontmatter.external) {
+  if (!post) {
     return new Response('Not found', { status: 404 });
   }
 

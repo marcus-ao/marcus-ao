@@ -105,18 +105,6 @@ function normalizeTextField(value) {
   return String(value).trim();
 }
 
-function normalizeExternalUrl(value) {
-  const normalized = normalizeTextField(value);
-  if (!normalized) return '';
-
-  try {
-    const url = new URL(normalized);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : '';
-  } catch {
-    return '';
-  }
-}
-
 function getFallbackTitle(markdown, slug) {
   const headingMatch = markdown.match(/^#\s+(.+)$/m);
   if (headingMatch?.[1]) {
@@ -147,16 +135,6 @@ function normalizeTags(rawTags) {
   return [];
 }
 
-function getSearchText(markdown, isExternal) {
-  const text = stripMarkdown(markdown);
-
-  if (isExternal && externalPlaceholderPattern.test(text)) {
-    return '';
-  }
-
-  return text.slice(0, 5000);
-}
-
 async function collectMarkdownFiles(dir) {
   if (!(await fs.pathExists(dir))) return [];
 
@@ -183,20 +161,22 @@ async function buildIndex() {
       const slug = relativePath.replace(/\.md$/, '');
       const fileContents = await fs.readFile(file, 'utf8');
       const parsed = parseFrontmatter(fileContents);
+      const body = parsed.content.trim();
+      if (parsed.data.external || !body || externalPlaceholderPattern.test(body)) {
+        throw new Error(`Expected a local Markdown article in ${path.relative(root, file)}. Remove external frontmatter and supply the original body.`);
+      }
       const title = normalizeTextField(parsed.data.title) || getFallbackTitle(parsed.content, slug);
-      const external = normalizeExternalUrl(parsed.data.external);
-      const isExternal = Boolean(external);
 
       records.push({
         section,
         slug,
-        href: external || createPostHref(section, slug),
-        external: isExternal,
+        href: createPostHref(section, slug),
+        external: false, // Kept for clients using the previous search-index format.
         title,
         description: normalizeTextField(parsed.data.description),
         date: normalizeDate(parsed.data.date),
         tags: normalizeTags(parsed.data.tags),
-        text: getSearchText(parsed.content, isExternal),
+        text: stripMarkdown(body).slice(0, 5000),
       });
     }
   }

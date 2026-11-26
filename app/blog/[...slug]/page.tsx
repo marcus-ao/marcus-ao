@@ -1,4 +1,4 @@
-import { getAdjacentPosts, getPostData, getSortedPostsData, NoteData } from '../../../lib/notes';
+import { getAdjacentPosts, getAllPostSlugs, getPostData, type NoteData } from '../../../lib/notes';
 import { notFound } from 'next/navigation';
 import ArticlePageShell from '../../components/ArticlePageShell';
 import { createPageMetadata, createPostHref, createPostOgImagePath } from '../../../lib/site';
@@ -25,13 +25,9 @@ function getArticleLocale(post: NoteData): string {
 }
 
 export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
-  const posts = await getSortedPostsData('blog');
-
-  return posts
-    .filter(post => !post.frontmatter.external)
-    .map(post => ({
-      slug: post.slug.split('/')
-    }));
+  return getAllPostSlugs('blog').map(({ params }) => ({
+    slug: params.slug.split('/'),
+  }));
 }
 
 export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
@@ -39,7 +35,7 @@ export async function generateMetadata({ params: paramsPromise }: PageProps): Pr
   const slugPath = resolvedParams.slug.join('/');
   const postData: NoteData | null = await getPostData('blog', slugPath);
 
-  if (!postData || postData.frontmatter.external) {
+  if (!postData) {
     return {
       title: missingPostTitle,
       description: fallbackPostDescription,
@@ -62,12 +58,11 @@ export default async function BlogPostPage({ params: paramsPromise }: PageProps)
   const resolvedParams = await paramsPromise;
   const slugPath = resolvedParams.slug.join('/');
   const postData: NoteData | null = await getPostData('blog', slugPath);
-  const adjacent = await getAdjacentPosts('blog', slugPath);
-
-  if (!postData || postData.frontmatter.external) {
+  if (!postData) {
     notFound();
   }
 
+  const adjacent = await getAdjacentPosts('blog', slugPath);
   const locale = getArticleLocale(postData);
   const isChineseLocale = locale.toLowerCase().startsWith('zh');
 

@@ -1,5 +1,5 @@
 import { formatPostDate } from '../../lib/dates';
-import type { ContentSection, IndexedPost, NoteListItem } from '../../lib/notes';
+import type { ContentSection, NoteListItem } from '../../lib/notes';
 import { createPostHref, encodeSitePath } from '../../lib/site';
 import type { PostCardData } from './PostCard';
 
@@ -12,12 +12,6 @@ const sectionLocales: Record<ContentSection, string> = {
   blog: 'en-US',
   share: 'zh-CN',
 };
-
-type PostCardSource = NoteListItem | IndexedPost;
-
-function hasIndexedPostFields(post: PostCardSource): post is IndexedPost {
-  return 'section' in post && 'href' in post && 'external' in post;
-}
 
 function getPostImage(image: string | undefined, section: ContentSection): string {
   const normalizedImage = image?.trim();
@@ -33,7 +27,7 @@ export function isChinesePostCardLocale(locale?: string): boolean {
   return Boolean(locale?.toLowerCase().startsWith('zh'));
 }
 
-function getPostLocale(post: PostCardSource, section: ContentSection): string {
+function getPostLocale(post: NoteListItem, section: ContentSection): string {
   const locale = typeof post.frontmatter.locale === 'string'
     ? post.frontmatter.locale.trim()
     : '';
@@ -41,13 +35,8 @@ function getPostLocale(post: PostCardSource, section: ContentSection): string {
   return locale || sectionLocales[section];
 }
 
-export function toPostCardData(post: PostCardSource, fallbackSection: ContentSection): PostCardData {
-  const section = hasIndexedPostFields(post) ? post.section : fallbackSection;
+export function toPostCardData(post: NoteListItem, section: ContentSection): PostCardData {
   const locale = getPostLocale(post, section);
-  const externalHref = post.frontmatter.external;
-  const link = hasIndexedPostFields(post)
-    ? post.href
-    : externalHref || createPostHref(section, post.slug);
 
   const readingTimeMinutes = post.readingTimeMinutes;
 
@@ -60,8 +49,7 @@ export function toPostCardData(post: PostCardSource, fallbackSection: ContentSec
       month: 'long',
       day: 'numeric',
     }),
-    link,
-    external: hasIndexedPostFields(post) ? post.external : Boolean(externalHref),
+    link: createPostHref(section, post.slug),
     locale,
     album: post.frontmatter.album || undefined,
     artist: post.frontmatter.artist || undefined,

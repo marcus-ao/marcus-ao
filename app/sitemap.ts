@@ -38,14 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
 
-  const postRoutes: MetadataRoute.Sitemap = posts
-    .filter(post => !post.external)
-    .map(post => ({
-      url: `${siteUrl}${post.href}`,
-      lastModified: toPostDate(post.frontmatter.date) || latestPostModified,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    }));
+  const postRoutes: MetadataRoute.Sitemap = posts.map(post => ({
+    url: `${siteUrl}${post.href}`,
+    lastModified: toPostDate(post.frontmatter.date) || latestPostModified,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
 
   const tagRoutes: MetadataRoute.Sitemap = tags.map(({ tag }) => ({
     url: `${siteUrl}${createTagHref(tag)}`,

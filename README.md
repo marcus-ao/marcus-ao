@@ -55,9 +55,9 @@ I keep two kinds of notes at **[marcusao.stream](https://www.marcusao.stream)**:
 
 A few pieces to start with:
 
-- [What is Transformer and How It Works?](https://marcusao.notion.site/what-is-transformer-and-how-it-works?pvs=4)
-- [NLP Series · Episode 1 — Introduction & Core Concepts](https://marcusao.notion.site/episode-1-of-nlp-series-introduction-basic-core-concepts?pvs=4)
-- [Computational Graphs & Back-propagation in Deep Learning](https://mmarcusr.notion.site/Computational-Graphs-and-Back-propagation-Algorithm-in-Deep-Learning-3c8f60707d0147979920eac5c2b7a940?pvs=4)
+- [What is Transformer and How It Works?](https://www.marcusao.stream/blog/what-is-transformer-and-how-it-works)
+- [NLP Series · Episode 1 — Introduction & Core Concepts](https://www.marcusao.stream/blog/nlp-series-introduction-basic-core-concepts)
+- [Computational Graphs & Back-propagation in Deep Learning](https://www.marcusao.stream/blog/computational-graphs-backpropagation)
 
 ### Connect
 
