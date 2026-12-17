@@ -17,3 +17,5 @@
 9. MINIMUM MODIFICATION SCOPE: Do not perform task-irrelevant refactoring, batch formatting, import reordering, or line-end conversion; When problems outside the scope are found, record and report them, and fix them if they are not convenient to handle.
 
 10. REPORT TRUTHFULLY: Test failures, skipped steps, and unverified conclusions must be stated exactly as they are and must not be embellished.
+
+11. NO UNSOLICITED FOOTNOTES OR NOTICES: Never add footnotes, disclaimers, notices, banners, badges, markers, or attribution/link lines to any page, UI, or document without explicitly informing the user and obtaining their prior approval.

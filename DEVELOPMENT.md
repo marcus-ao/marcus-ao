@@ -1,81 +1,118 @@
-# 本地开发、发稿与运维手册
+# 本地写作与发布维护
 
-> 面向日常 Obsidian 写作与静态博客运维。本仓库对外公开，未公开私稿、私人 Vault 路径与 R2 密钥严禁进入 Git。
+这是个人博客 [marcusao.stream](https://www.marcusao.stream) 的本地维护手册。本仓库对外公开，未公开的草稿留在私人 Obsidian 库里，本地路径和 Cloudflare R2 密钥只放在 `.env.local` 中，都不会提交到 Git。
 
-## 1. 环境初始化
+## 目录速览
 
-1. 切换 Node 26（与根目录 [`.node-version`](.node-version) 一致）并按锁文件安装依赖（pnpm `12.29.0`）：
+- `content/`：公开文章（`blog/`、`share/`）以及 `<= 1 MB` 的本地附件。
+- `manifests/`：本地附件清单、R2 媒体清单、Obsidian 同步记录、字体来源与已撤回黑名单。
+- `src/`：Next.js 页面、组件、样式和内容编译逻辑。
+- `scripts/`：发稿同步、媒体/字体维护与校验脚本。
+- `build/`、`public/content/`、`public/pagefind/`：自动生成的中间产物与搜索索引（已忽略，不进 Git）。
 
-   ```bash
-   fnm use
-   pnpm install --frozen-lockfile
-   ```
+## 1. 环境准备与本地预览
 
-2. 复制 [`.env.example`](.env.example) 为 `.env.local`（已被 `.gitignore` 忽略），按需填写本机发稿与 R2 运维变量：
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-   - `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_ASSET_CDN_ORIGIN`：公开主站与 R2 资源域名（默认值已内置，可按需覆盖）。
-   - `NEXT_PUBLIC_SANDBOX_ORIGIN`：预留独立交互 HTML 沙箱域名，必须为独立 eTLD+1 根域（严禁使用 `*.marcusao.stream` 子域）。
-   - `OBSIDIAN_VAULT_PATH`、`R2_ENDPOINT_URL`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`：**仅本机发稿 / R2 运维 CLI 使用**，严禁添加 `NEXT_PUBLIC_` 前缀；常规 `pnpm build`、CI 与 Vercel 部署均不依赖上述私密变量。
-
-3. 启动本地开发预览（`predev` 自动执行 `pnpm content:refresh`）：
-
-   ```bash
-   pnpm dev --hostname 127.0.0.1
-   ```
-
-   在本地修改 `content/` 后，于另一终端运行 `pnpm content:refresh` 刷新预编译产物与搜索索引；切勿在同一工作区并发运行 `dev`、`build` 与 `clean`。
-
----
-
-## 2. 日常 3 步 Obsidian 发稿手册
-
-### 第 1 步：在私人 Obsidian Vault 写稿
-
-为准备公开的笔记补齐 Frontmatter（其余私人字段会在脱敏阶段自动剥离，绝不写入公开仓库）：
-
-- **必填字段**：`publish: true`、`status: published`、`title`、`date`（`YYYY-MM-DD`）。
-- **可选公开白名单字段**：`publish_section`（`blog` | `share`，默认按目录推导）、`publish_slug`、`description`、`tags`（字符串数组，同篇去重）、`image`、`locale`（`en-US` | `zh-CN`）、`updated`（不得早于 `date`）、`album`、`artist`、`albumDate`。
-- **嵌图与跨篇引用**：
-  - 支持标准 Markdown `![alt](file.png)` 与 Obsidian `![[file.png|说明]]`（自动剥离 `|600`、`600x400` 等尺寸参数，保留文本说明）。
-  - 跨篇 `[[WikiLink]]` 引用的目标笔记**必须同时标记 `publish: true`**，否则准备阶段立即阻断并报告精确文件与行号，防止私有草稿标题或路径泄漏。
-
-### 第 2 步：一键原子准备（预览 → 确认落盘）
+使用 Node 26（见 [`.node-version`](.node-version)）和 `pnpm@12.29.0`：
 
 ```bash
-# 1. 干跑预览：零写盘、零 R2 上传，核对新增/更新/撤稿与附件体积分级
-pnpm publish:prep --dry-run
-
-# 2. 正式执行：交互确认脱敏摘要后原子落盘
-pnpm publish:prep
+fnm use
+pnpm install --frozen-lockfile
+cp .env.example .env.local
 ```
 
-`pnpm publish:prep` 严格以**只读方式**扫描私人 Vault，并在隔离暂存区完成全链路处理：
-- 校验 `sourceSha256` 复用未变更资源，拒绝符号链接越界与隐藏目录绕过；
-- 所有图片执行块级去 EXIF/IPTC/XMP 元数据；静态图转 WebP，动图（GIF / 动态 WebP / APNG）保留原帧；**注意：自动脱敏仅覆盖图片，视频（`.mp4` / `.webm`）与 `.pdf` 仅做文件头魔数校验、不会自动剥离 GPS/设备/作者元数据，发布前请使用 `ffmpeg -map_metadata -1 -c copy` 或 `exiftool` 手动脱敏**；
-- `<= 1 MB` 静态图留存 Git（`content/` + [`manifests/asset-approvals.json`](manifests/asset-approvals.json)），`> 1 MB` 与动图/视频上传至 R2（[`manifests/media-r2.json`](manifests/media-r2.json)）；
-- 更新 [`manifests/obsidian-managed.json`](manifests/obsidian-managed.json)（仅记录 Vault 相对路径的 SHA-256 哈希，不存明文路径）；
-- 自动调用 `content:refresh` 校验内容、刷新 `build/content/` 产物与 `public/pagefind/` 单库索引。
+`.env.local` 里的变量分两类：
 
-### 第 3 步：人工复核与提交上线
+- **公开域名（已有默认值，通常无需修改）**：`NEXT_PUBLIC_SITE_URL`（主站）、`NEXT_PUBLIC_ASSET_CDN_ORIGIN`（R2 资源域 `assets.marcusao.stream`），以及预留的 `NEXT_PUBLIC_SANDBOX_ORIGIN`（未来托管交互 HTML 演示时使用，必须配置独立根域，不能用 `*.marcusao.stream`）。
+- **本地私密配置（仅本机脚本使用）**：`OBSIDIAN_VAULT_PATH` 与 `R2_ENDPOINT_URL`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`。切勿加 `NEXT_PUBLIC_` 前缀；普通的本地构建、CI 和 Vercel 部署都不依赖它们。
+
+启动本地预览（启动前会自动跑 `pnpm content:refresh`）：
+
+```bash
+pnpm dev --hostname 127.0.0.1
+```
+
+直接改过 `content/` 后，在另一个终端运行 `pnpm content:refresh` 刷新编译结果和搜索索引。不要在同一工作区同时执行 `dev`、`build` 和 `clean`。
+
+## 2. 从 Obsidian 发稿
+
+### 第一步：补齐笔记 Frontmatter
+
+- **必填**：`publish: true`、`title`、`date`（`YYYY-MM-DD`）。如果笔记不在 Vault 的 `blog/` 或 `share/` 目录下，还需加上 `publish_section`（`blog` 或 `share`）。
+- **选填**：`publish_slug`、`description`、`tags`（字符串数组，自动去重）、`image`、`locale`（`zh-CN` | `en-US`）、`updated`（不早于 `date`）、`album`、`artist`、`albumDate`。`status` 默认即为 `published`（只有写成 `draft` 才会被跳过）；其他私人属性在导出时会自动剔除。
+- **图片与双链**：标准 Markdown 图片和 Obsidian `![[file.png|说明]]` 均可使用（`|600` 这类尺寸后缀会自动去掉）。跨篇 `[[WikiLink]]` 只能指向同样公开的文章，引用私稿会直接报错并标出行号。
+
+### 第二步：预览并同步到仓库
+
+```bash
+pnpm publish:prep --dry-run   # 仅预览变更，不写文件、不上传 R2
+pnpm publish:prep              # 确认变更后写入仓库并刷新内容
+```
+
+脚本只读扫描私人 Vault，不会修改原笔记，并自动处理以下事项：
+
+- 清理所有图片的 EXIF/IPTC/XMP 等隐私信息；静态 PNG/JPEG 在体积更小时转为 WebP，动图（GIF / 动态 WebP / APNG）保留原帧。
+- `<= 1 MB` 的静态图和 `.pdf`/`.csv`/`.json`/`.xml` 留在 `content/`（登记在 [`manifests/asset-approvals.json`](manifests/asset-approvals.json)）；`> 1 MB` 的文件、动图以及 `.mp4`/`.webm`/`.html` 自动上传到 R2（登记在 [`manifests/media-r2.json`](manifests/media-r2.json)）。
+- 同步记录保存在 [`manifests/obsidian-managed.json`](manifests/obsidian-managed.json)（只存路径哈希，不存私人 Vault 明文路径）。
+- 写入后自动执行 `pnpm content:refresh` 校验内容并重建 Pagefind 搜索索引。
+
+> 注意：视频（`.mp4` / `.webm`）和 `.pdf` 仅做格式校验，不会自动清理设备、定位或作者信息，发布前请先用 `ffmpeg -map_metadata -1 -c copy` 或 `exiftool` 手动处理。
+
+### 第三步：复核并提交
 
 ```bash
 git status --short --branch
 git diff -- content/ manifests/
 ```
 
-逐项复核脱敏后的公开正文、图片替代文本与清单差异，确认无敏感信息后由站主自行执行 `git commit` 与推送触发 Vercel 构建。
+确认公开正文、图片和清单变动无误后，自行 `git commit` 并推送即可触发 Vercel 部署。
 
----
+## 3. 撤稿与 R2 媒体管理
 
-## 3. Cloudflare R2、中文字体与安全沙箱速查
+- **普通取消发布**：在 Obsidian 中将 `publish` 改为 `false`，重新运行 `pnpm publish:prep`。文章和独占的本地附件会自动删除，不再被引用的 R2 文件会被标为 `orphaned`。
+- **清理孤立 R2 文件**：
 
-### 3.1 R2 公开资产桶 CORS 配置（`assets.marcusao.stream`）
+  ```bash
+  pnpm media:gc --dry-run
+  pnpm media:gc
+  ```
 
-在 Cloudflare R2 桶设置中配置以下 CORS 规则，确保浏览器跨域字体加载、灯箱 Canvas 复制图片与 Blob 下载正常工作：
+- **敏感误发紧急撤回**：
+
+  ```bash
+  pnpm media:retire <logicalKey>
+  ```
+
+  命令会把文件哈希和路径写入永久黑名单（[`manifests/retired-hashes.json`](manifests/retired-hashes.json)、[`manifests/retired-paths.json`](manifests/retired-paths.json)），删除本地与 R2 对应文件，并扫描出正文中残留的引用。完成后请立刻去 Cloudflare 控制台按 URL 清除缓存（Purge Cache）；若已推送到公开仓库且涉及敏感信息，还需清理 Git 历史与旧的 Vercel 部署。
+
+- **手动上传单个文件到 R2**：
+
+  ```bash
+  pnpm media:upload <本地文件> --key <logicalKey> --use <image|cover|embed|download>
+  ```
+
+- **检查与补传 R2 文件**：
+
+  ```bash
+  pnpm media:verify            # 检查清单中全部 active R2 文件是否存在且完整
+  pnpm media:verify --restore  # 缺失时从私人 Vault 核对原件后重新处理并补传
+  ```
+
+## 4. 字体与 R2 配置（偶尔维护）
+
+拉丁字体保存在 `public/fonts/`；中文字体（思源宋体 / 思源黑体 400、700）已切分托管在 R2，日常写稿和构建都不需要重新处理。
+
+只有在升级中文字体或调整切分参数时，将 4 份官方静态 TTF 放入本地 `fonts-src/`（文件名与 SHA-256 见 [`manifests/font-sources.json`](manifests/font-sources.json)），再运行：
+
+```bash
+pnpm fonts:split --dry-run
+pnpm fonts:split
+```
+
+上传并通过 CORS 检查后，脚本会自动更新 [`src/styles/fonts-cjk-r2.css`](src/styles/fonts-cjk-r2.css)。若更新了 `NotoSerifSC-Regular.ttf`，还需按终端提示把新的哈希与路径同步到 [`src/lib/og/og-font.ts`](src/lib/og/og-font.ts)（CI / Vercel 冷构建缺少本地 `fonts-src/` 时，会从该 R2 地址拉取并缓存这份字体用于生成 OG 分享图）。
+
+### R2 桶 CORS 规则
+
+在 Cloudflare R2 桶设置中配置以下规则，保证网页字体加载和文章图片灯箱的复制/下载正常：
 
 ```json
 [
@@ -89,25 +126,9 @@ git diff -- content/ manifests/
 ]
 ```
 
-### 3.2 一次性中文字体切分（`pnpm fonts:split`）
+### 交互 HTML 沙箱响应头（预留）
 
-`pnpm test` 与 `pnpm content:check` 100% 离线、零外部网络依赖；当冷构建环境（如 CI / Vercel）不存在本地 `fonts-src/` 与 `.next/cache/og-fonts/` 缓存时，`pnpm build` 会向公开 R2 不可变 URL 拉取一次经 SHA-256 强校验的 OG 静态源字体并缓存。日常构建无需重新切分，仅在升级思源宋体/黑体版本或调整切分策略时执行：
-
-1. 在已忽略的根目录 `fonts-src/` 放入 4 份官方静态 TTF（文件名与 SHA-256 见 [`manifests/font-sources.json`](manifests/font-sources.json)）：
-   - `NotoSerifSC-Regular.ttf`、`NotoSerifSC-Bold.ttf`
-   - `NotoSansSC-Regular.ttf`、`NotoSansSC-Bold.ttf`
-2. 先干跑验证，再正式切分并上传 R2：
-
-   ```bash
-   pnpm fonts:split --dry-run
-   pnpm fonts:split
-   ```
-
-   脚本按锁定版本通过 `pnpm dlx` 离线调用 `cn-font-split@8.0.0` 生成 400 + 700 分片，全部上传至 R2 并通过 CORS 自检后，原子更新 [`src/styles/fonts-cjk-r2.css`](src/styles/fonts-cjk-r2.css)。
-
-### 3.3 预留独立 HTML 沙箱桶响应头模板
-
-若未来启用 `NEXT_PUBLIC_SANDBOX_ORIGIN`（独立 eTLD+1 根域）托管交互 HTML 演示，必须在 Cloudflare Transform Rules / Worker 强制下发以下响应头，隔离主站 Cookie、Storage 与同源权限：
+如果未来启用 `NEXT_PUBLIC_SANDBOX_ORIGIN` 托管独立交互 HTML 演示，需在 Cloudflare 为该域名配置以下响应头，与主站隔离：
 
 ```http
 Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://www.marcusao.stream
@@ -115,88 +136,20 @@ X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 ```
 
----
+## 5. 发布前检查与构建开关
 
-## 4. 撤稿、应急处置与灾备回灌
-
-- **普通取消发布**：在私人 Vault 中将笔记 Frontmatter 改为 `publish: false`，重新运行 `pnpm publish:prep`。托管文章与独占本地附件会自动移除，不再被引用的独占 R2 资源会标记为 `status: "orphaned"`。
-- **定期孤立对象清理**：
-
-  ```bash
-  pnpm media:gc --dry-run
-  pnpm media:gc
-  ```
-
-- **敏感误发紧急撤回**：
-
-  ```bash
-  pnpm media:retire <logicalKey>
-  ```
-
-  1. 命令会永久将成品（及已知源文件）哈希写入 [`manifests/retired-hashes.json`](manifests/retired-hashes.json)、将小写两段相对路径写入 [`manifests/retired-paths.json`](manifests/retired-paths.json)，删除本地文件与 R2 远端对象，并阻止后续构建或回灌再次引入。
-  2. 立即在 Cloudflare 控制台执行 **Purge Cache（按精确 URL 清除边缘缓存）**。
-  3. **Git 历史注意**：仅在新提交中删除文件不会抹除公开 Git 历史或历史 Vercel 部署；如涉及真实凭据或高敏泄露，须同步轮换凭据、按需重写 Git 历史并清理旧部署。
-
-- **手动上传单个媒体资产**：
-
-  ```bash
-  pnpm media:upload <localFile> --key <logicalKey> --use <image|cover|embed|download>
-  ```
-
-- **云存储完整性巡检与一键灾备回灌**：
-
-  ```bash
-  # 只读巡检：并发核对 manifests/media-r2.json 中全部 active 对象是否存在且大小匹配
-  pnpm media:verify
-
-  # 灾备回灌：从私人 Vault 按 sourceSha256 核验原件后重新去 EXIF 转码并回传缺失对象（自动拦截已撤回路径/哈希）
-  pnpm media:verify --restore
-  ```
-
----
-
-## 5. 本地全量验收与构建基准
-
-在干净工作树中顺序执行以下全量门禁（首次或升级 Playwright 后先装三引擎）：
+常规改动后可按下面顺序做完整校验（与 CI 保持一致）：
 
 ```bash
-pnpm exec playwright install chromium firefox webkit
-
-git status --short --branch
-git diff --check
-pnpm install --frozen-lockfile
-pnpm audit --prod --audit-level=high
-pnpm audit --audit-level=high
-pnpm run lint
-pnpm run typecheck
-pnpm test
-pnpm run content:check
-pnpm run clean
-pnpm run build
-pnpm run verify:site
-pnpm run verify:browser -- --browser all
-git status --short --branch
+pnpm run lint && pnpm run typecheck && pnpm test
+pnpm run content:check && pnpm run build
+pnpm run verify:site && pnpm run verify:browser
 ```
 
-### 构建期安全与统计开关
+- `verify:browser` 默认跑 Chromium；如需同时测 Firefox 和 WebKit，先装浏览器 `pnpm exec playwright install chromium firefox webkit`，再执行 `pnpm run verify:browser -- --browser all`。
+- 需要分析冷/热构建耗时或页面资源体积时，可运行 `pnpm run measure:build`（支持 `--time`、`--artifacts` 与 `--output`）。
 
-- **`BLOG_CSP=baseline`**：仅作应急回退开关（构建期生效）。默认生产构建下发严苛同源/R2/沙箱 CSP（含 `'wasm-unsafe-eval'` 支持 Pagefind）；设为 `baseline` 后退回 `base-uri 'self'; object-src 'none'; frame-ancestors 'none'`，同时保留本地下载路由的独立 sandbox 隔离头。调整开关后须重新 `pnpm build` 并在同环境变量下复跑 `pnpm verify:site`。
-- **`BLOG_ANALYTICS=on`**：仅在 Vercel 生产环境显式启用，本机与预览默认关闭。启用后仅上报站点地图内同源页面路径，并自动剥离查询参数与片段。
+两个构建期环境变量（日常无需设置）：
 
-### 冷/热构建性能复测
-
-```bash
-measure_dir="$(mktemp -d)"
-pnpm run clean
-pnpm run measure:build -- --time --output "$measure_dir/time-1.json"
-pnpm run clean
-pnpm run measure:build -- --time --output "$measure_dir/time-2.json"
-pnpm run clean
-pnpm run measure:build -- --time --output "$measure_dir/time-3.json"
-pnpm run clean
-pnpm run measure:build -- --output "$measure_dir/cold.json"
-pnpm run measure:build -- --output "$measure_dir/warm.json"
-pnpm run measure:build -- --artifacts --output "$measure_dir/files.json"
-```
-
-核验目标：冷构建每篇公开文章仅编译 1 次（`prepare.compile.calls === prepare.compile.unique` 且 `next` 不读取/编译 Markdown）、热构建 `prepare.compile.calls === 0`，且 `/`, `/blog`, `/share`, `/tags` 未混入 `prose.css` 与 `katex.min.css`。
+- **`BLOG_ANALYTICS=on`**：仅在 Vercel 生产环境开启访问统计（本地与预览默认关闭），只上报公开页面纯路径，不带查询参数和锚点。
+- **`BLOG_CSP=baseline`**：应急回退开关，将默认较严的 CSP 策略降级为基础策略；修改后需重新执行 `pnpm build` 并复跑 `pnpm verify:site`。
