@@ -4,7 +4,6 @@ import SocialIcon from '@/components/common/SocialIcon';
 import Image from 'next/image';
 import { getPublicationVersion } from '@/lib/content/server';
 import { createPageMetadata } from '@/lib/utils/metadata';
-import { analyticsEnabled } from '@/lib/config/analytics';
 import { siteDescription, siteTitle } from '@/lib/config/site';
 
 export const metadata = createPageMetadata({
@@ -92,11 +91,6 @@ export default function Home() {
 
         <div className="w-full border-t border-border pt-5 text-center">
           <p className="m-0 p-0 text-[0.9rem] text-muted-foreground narrow:text-[0.8rem]">{profileData.caption}</p>
-          {analyticsEnabled && (
-            <p className="mt-2 text-[0.8rem] text-muted-foreground">
-              Vercel Web Analytics counts visits to public pages and reports referrers, approximate locations and device types.
-            </p>
-          )}
         </div>
       </footer>
     </>
