@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<items>
+  <item>
+    <Name>示例教师甲</Name>
+    <Position>讲师</Position>
+    <Email>demo-a@example.invalid</Email>
+    <Research>信息检索
+数据可视化</Research>
+    <Link>https://example.invalid/faculty/a</Link>
+  </item>
+  <item>
+    <Name>示例教师乙</Name>
+    <Position>副教授</Position>
+    <Email>demo-b@example.invalid</Email>
+    <Research>图书管理</Research>
+    <Link>https://example.invalid/faculty/b</Link>
+  </item>
+  <item>
+    <Name>示例教师丙</Name>
+    <Position>教授</Position>
+    <Email>demo-c@example.invalid</Email>
+    <Research>计算方法</Research>
+    <Link>https://example.invalid/faculty/c</Link>
+  </item>
+</items>

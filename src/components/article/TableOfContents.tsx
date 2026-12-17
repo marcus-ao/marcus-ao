@@ -1,0 +1,467 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { ChevronRight } from 'lucide-react';
+import type { TocItem } from '@/lib/content/model';
+import { cn } from '@/lib/utils/cn';
+
+type TableOfContentsProps = {
+  ariaLabel: string;
+  items: TocItem[];
+  title: string;
+};
+
+// 标题越过视口上方这条线后，高亮对应目录项。
+const ACTIVE_LINE_OFFSET = 110;
+const SMOOTH_SCROLL_IDLE_MS = 180;
+const SMOOTH_SCROLL_MAX_MS = 2500;
+
+const depthItemClasses: Record<number, string> = {
+  2: 'pl-0',
+  3: 'pl-[0.55rem]',
+  4: 'pl-4',
+  5: 'pl-[1.35rem]',
+  6: 'pl-[1.35rem]',
+};
+
+const depthLinkClasses: Record<number, string> = {
+  2: 'text-[0.98em] font-semibold text-foreground',
+  3: 'text-[0.95em]',
+  4: 'text-[0.88em]',
+  5: 'text-[0.82em]',
+  6: 'text-[0.82em]',
+};
+
+function getScrollMarginTop(element: HTMLElement) {
+  const value = Number.parseFloat(window.getComputedStyle(element).scrollMarginTop);
+
+  return Number.isFinite(value) ? value : 0;
+}
+
+function scrollToHeading(element: HTMLElement, behavior: ScrollBehavior) {
+  for (let parent = element.closest('details'); parent; parent = parent.parentElement?.closest('details') ?? null) {
+    parent.open = true;
+  }
+  element.focus({ preventScroll: true });
+  const top = element.getBoundingClientRect().top + window.scrollY - getScrollMarginTop(element);
+
+  window.scrollTo({
+    top: Math.max(0, top),
+    behavior,
+  });
+  return top + window.innerHeight >= document.documentElement.scrollHeight - 2;
+}
+
+function getDecodedHashId() {
+  const hash = window.location.hash.slice(1);
+  if (!hash) return '';
+
+  try {
+    return decodeURIComponent(hash);
+  } catch {
+    return hash;
+  }
+}
+
+function getHeadingElements(ids: string[]) {
+  return ids
+    .map(id => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el?.getClientRects().length));
+}
+
+function getScrollableTocRegion(container: HTMLElement) {
+  const list = container.querySelector<HTMLElement>('.toc-list');
+
+  return list && list.scrollHeight > list.clientHeight ? list : container;
+}
+
+function keepActiveLinkVisible(container: HTMLElement | null) {
+  const activeLink = container?.querySelector<HTMLAnchorElement>('a[aria-current="location"]');
+  if (!container || !activeLink?.getClientRects().length) return;
+
+  const scrollRegion = getScrollableTocRegion(container);
+  const containerRect = scrollRegion.getBoundingClientRect();
+  const linkRect = activeLink.getBoundingClientRect();
+  const padding = 12;
+
+  if (linkRect.top < containerRect.top + padding) {
+    scrollRegion.scrollTop -= containerRect.top + padding - linkRect.top;
+  } else if (linkRect.bottom > containerRect.bottom - padding) {
+    scrollRegion.scrollTop += linkRect.bottom - containerRect.bottom + padding;
+  }
+}
+
+export default function TableOfContents({
+  ariaLabel,
+  items,
+  title,
+}: TableOfContentsProps) {
+  const ids = useMemo(() => items.map(item => item.id), [items]);
+  const minDepth = useMemo(() => {
+    if (items.length === 0) return 2;
+    return Math.min(...items.map(item => item.depth));
+  }, [items]);
+  const [activeId, setActiveId] = useState('');
+  const endTargetRef = useRef('');
+  const desktopTocRef = useRef<HTMLElement>(null);
+  const mobileTocRef = useRef<HTMLDetailsElement>(null);
+  const settleTimerRef = useRef<number | null>(null);
+  const settleMaxTimerRef = useRef<number | null>(null);
+  const settlePreferredRef = useRef<string | undefined>(undefined);
+  const handledPopstateUrlRef = useRef<string | null>(null);
+  const scrollFrameRef = useRef<number | null>(null);
+  const syncFrameRef = useRef<number | null>(null);
+
+  const commitActiveId = useCallback((id: string) => {
+    setActiveId(current => (current === id ? current : id));
+  }, []);
+
+  const computeActiveId = useCallback(
+    (preferredId?: string) => {
+      const headings = getHeadingElements(ids);
+      const reachedBottom =
+        window.innerHeight + Math.ceil(window.scrollY) >=
+        document.documentElement.scrollHeight - 2;
+      if (!reachedBottom || !headings.some(heading => heading.id === endTargetRef.current)) {
+        endTargetRef.current = '';
+      }
+      if (headings.length === 0) return '';
+
+      if (preferredId) {
+        const preferredHeading = document.getElementById(preferredId);
+        const preferredRect = preferredHeading?.getBoundingClientRect();
+        if (
+          preferredRect &&
+          preferredRect.bottom > 0 &&
+          preferredRect.top < window.innerHeight
+        ) {
+          return preferredId;
+        }
+      }
+
+      const firstHeading = headings[0];
+      if (!firstHeading) return '';
+      let currentId = firstHeading.id;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= ACTIVE_LINE_OFFSET) {
+          currentId = heading.id;
+        } else {
+          break;
+        }
+      }
+
+      // 若多个短章节共用同一滚动终点，保留主动跳转的目标。离开页尾后恢复自然滚动判断。
+      if (reachedBottom) {
+        if (endTargetRef.current) return endTargetRef.current;
+        const lastVisibleHeading = [...headings]
+          .reverse()
+          .find(heading => heading.getBoundingClientRect().top < window.innerHeight);
+
+        return lastVisibleHeading?.id || (headings.at(-1)?.id ?? currentId);
+      }
+
+      return currentId;
+    },
+    [ids],
+  );
+
+  const updateActiveId = useCallback(
+    (options?: { force?: boolean; preferredId?: string }) => {
+      if (!options?.force && settleTimerRef.current !== null) return;
+
+      commitActiveId(computeActiveId(options?.preferredId));
+    },
+    [commitActiveId, computeActiveId],
+  );
+
+  const scheduleForcedActiveIdUpdate = useCallback(
+    (preferredId?: string) => {
+      if (syncFrameRef.current) {
+        window.cancelAnimationFrame(syncFrameRef.current);
+      }
+
+      syncFrameRef.current = window.requestAnimationFrame(() => {
+        syncFrameRef.current = null;
+        updateActiveId({ force: true, preferredId });
+      });
+    },
+    [updateActiveId],
+  );
+
+  const clearSettle = useCallback(() => {
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+    if (settleMaxTimerRef.current !== null) {
+      window.clearTimeout(settleMaxTimerRef.current);
+      settleMaxTimerRef.current = null;
+    }
+    settlePreferredRef.current = undefined;
+  }, []);
+
+  const finishSettle = useCallback(() => {
+    const preferredId = settlePreferredRef.current;
+    clearSettle();
+    updateActiveId({ force: true, preferredId });
+  }, [clearSettle, updateActiveId]);
+
+  const scheduleHeadingScroll = useCallback(
+    (id: string, behavior: ScrollBehavior, onScrolled?: () => void) => {
+      if (scrollFrameRef.current) {
+        window.cancelAnimationFrame(scrollFrameRef.current);
+      }
+
+      scrollFrameRef.current = window.requestAnimationFrame(() => {
+        scrollFrameRef.current = null;
+        const target = document.getElementById(id);
+        if (target) {
+          endTargetRef.current = scrollToHeading(target, behavior) ? id : '';
+        }
+        onScrolled?.();
+      });
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (ids.length === 0) return;
+
+    let frame = 0;
+    const onScroll = () => {
+      // 平滑滚动仍在进行时顺延停稳计时，避免长文章超过固定窗口后提前清空底部锚点目标。
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_IDLE_MS);
+        return;
+      }
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateActiveId();
+      });
+    };
+
+    const onScrollEnd = () => {
+      if (settleTimerRef.current !== null) finishSettle();
+    };
+
+    const onManualInput = () => {
+      if (settleTimerRef.current !== null) clearSettle();
+    };
+
+    const syncActiveFromLocation = () => {
+      clearSettle();
+      if (scrollFrameRef.current !== null) {
+        window.cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
+      const nextHashId = getDecodedHashId();
+      endTargetRef.current = '';
+      if (!ids.includes(nextHashId)) {
+        scheduleForcedActiveIdUpdate();
+        return;
+      }
+
+      scheduleHeadingScroll(nextHashId, 'instant', () => {
+        updateActiveId({ force: true, preferredId: nextHashId });
+      });
+    };
+
+    const onPopState = () => {
+      // 历史导航跨越锚点时会先派发 popstate，再异步入队同 URL 的 hashchange；
+      // 记录本次已处理的完整地址，避免迟到的 hashchange 重复触发定位并把已滚动页面拽回旧锚点。
+      handledPopstateUrlRef.current = window.location.href;
+      syncActiveFromLocation();
+    };
+
+    const onHashChange = (event: HashChangeEvent) => {
+      if (event.newURL && event.newURL !== window.location.href) return;
+      if (
+        handledPopstateUrlRef.current !== null &&
+        handledPopstateUrlRef.current === window.location.href
+      ) {
+        handledPopstateUrlRef.current = null;
+        return;
+      }
+      handledPopstateUrlRef.current = null;
+      syncActiveFromLocation();
+    };
+
+    syncActiveFromLocation();
+    const initial = getDecodedHashId();
+    const interaction = new AbortController();
+    if (ids.includes(initial)) {
+      // 字体可能晚于片段定位。用户已经开始操作时，不能把他拉回旧位置。
+      for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate', 'hashchange']) {
+        window.addEventListener(event, () => interaction.abort(), {
+          passive: true,
+          signal: interaction.signal,
+        });
+      }
+      void document.fonts.ready.then(() => {
+        if (!interaction.signal.aborted && initial === getDecodedHashId()) {
+          syncActiveFromLocation();
+        }
+        interaction.abort();
+      });
+    }
+    const observer = new ResizeObserver(onScroll);
+    const article = document.querySelector('[data-slot="article-content"], .article-content');
+    if (article) observer.observe(article);
+    if (mobileTocRef.current) observer.observe(mobileTocRef.current);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { passive: true });
+    window.addEventListener('wheel', onManualInput, { passive: true });
+    window.addEventListener('touchstart', onManualInput, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      observer.disconnect();
+      interaction.abort();
+      if (frame) window.cancelAnimationFrame(frame);
+      if (syncFrameRef.current) {
+        window.cancelAnimationFrame(syncFrameRef.current);
+        syncFrameRef.current = null;
+      }
+      if (scrollFrameRef.current) {
+        window.cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
+      clearSettle();
+      handledPopstateUrlRef.current = null;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onScrollEnd);
+      window.removeEventListener('wheel', onManualInput);
+      window.removeEventListener('touchstart', onManualInput);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [clearSettle, finishSettle, ids, scheduleForcedActiveIdUpdate, scheduleHeadingScroll, updateActiveId]);
+
+  useEffect(() => {
+    keepActiveLinkVisible(desktopTocRef.current);
+    keepActiveLinkVisible(mobileTocRef.current);
+  }, [activeId]);
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  const handleSelect = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    commitActiveId(id);
+    clearSettle();
+    handledPopstateUrlRef.current = null;
+
+    if (getDecodedHashId() !== id) {
+      window.history.pushState(null, '', '#' + encodeURIComponent(id));
+    }
+
+    const mobileToc = event.currentTarget.closest<HTMLDetailsElement>('[data-slot="toc-mobile"]');
+    mobileToc?.removeAttribute('open');
+
+    // 减弱动效时在 rAF 完成瞬时滚动后再同步高亮，避免 setTimeout(0) 抢跑导致闪烁；
+    // 平滑滚动则按 scrollend / 滚动停稳防抖收尾，兼容超长文章滚动耗时。
+    if (prefersReducedMotion) {
+      scheduleHeadingScroll(id, 'instant', () => {
+        updateActiveId({ force: true, preferredId: id });
+      });
+      return;
+    }
+
+    settlePreferredRef.current = id;
+    scheduleHeadingScroll(id, 'smooth', () => {
+      settleTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_IDLE_MS);
+      settleMaxTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_MAX_MS);
+    });
+  };
+
+  const renderLinks = (mobile = false) => (
+    <ol
+      data-slot="toc-list"
+      className={cn(
+        'toc-list m-0 list-none p-0',
+        mobile && 'mt-3 max-h-[min(52vh,420px)] overflow-auto',
+      )}
+    >
+      {items.map(item => {
+        const displayDepth = Math.min(6, Math.max(2, item.depth - minDepth + 2));
+        const isActive = activeId === item.id;
+
+        return (
+          <li
+            key={item.id}
+            className={cn('mb-[0.08rem]', depthItemClasses[displayDepth])}
+          >
+            <a
+              href={`#${encodeURIComponent(item.id)}`}
+              aria-current={isActive ? 'location' : undefined}
+              onClick={event => handleSelect(event, item.id)}
+              className={cn(
+                'relative block py-[0.26rem] pl-[0.7rem] text-inherit no-underline wrap-anywhere transition-[color,transform] duration-200 ease-[var(--ease-standard)] hover:translate-x-0.5 hover:text-primary motion-reduce:hover:translate-x-0',
+                depthLinkClasses[displayDepth],
+                isActive && 'font-bold text-primary',
+              )}
+            >
+              {item.text}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  return (
+    <>
+      <aside
+        ref={desktopTocRef}
+        data-slot="toc-desktop"
+        className="col-start-2 row-start-1 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-auto border-l border-border bg-transparent py-[0.15rem] pl-4 text-[0.86rem] leading-[1.45] text-muted-foreground [scrollbar-width:thin] compact:hidden"
+        aria-label={ariaLabel}
+      >
+        <p className="mt-0 mb-2 text-[0.76rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+          {title}
+        </p>
+        {renderLinks()}
+      </aside>
+
+      <details
+        ref={mobileTocRef}
+        data-slot="toc-mobile"
+        className="group hidden compact:mb-6 compact:block compact:rounded-lg compact:border compact:border-border compact:bg-surface compact:p-4 compact:text-foreground"
+        aria-label={ariaLabel}
+        onToggle={event => {
+          if (event.currentTarget.open) keepActiveLinkVisible(event.currentTarget);
+        }}
+      >
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-sans font-bold leading-snug text-primary">
+          <ChevronRight
+            className="size-4 shrink-0 transition-transform duration-200 ease-[var(--ease-standard)] group-open:rotate-90"
+            aria-hidden="true"
+          />
+          <span>{title}</span>
+        </summary>
+        {renderLinks(true)}
+      </details>
+    </>
+  );
+}

@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<items>
+  <item>
+    <text>先读一页，再写一行。</text>
+    <author>示例作者甲</author>
+    <tags>
+      <value>阅读</value>
+      <value>写作</value>
+    </tags>
+  </item>
+  <item>
+    <text>问题记在纸上，答案留给明天。</text>
+    <author>示例作者乙</author>
+    <tags>
+      <value>笔记</value>
+    </tags>
+  </item>
+  <item>
+    <text>从一个能运行的小例子开始。</text>
+    <author>示例作者丙</author>
+    <tags>
+      <value>编程</value>
+      <value>学习</value>
+    </tags>
+  </item>
+</items>

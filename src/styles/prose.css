@@ -1,0 +1,1447 @@
+@reference "./globals.css";
+
+.article-content {
+  --code-bg: #f8f9fa;
+  --code-text: #24292e;
+  --code-border: rgba(0, 0, 0, 0.1);
+  --code-control-bg: #e9ecef;
+  --code-title-bar-bg: #e9ecef;
+  --code-dot-close: #ff5f56;
+  --code-dot-minimize: #ffbd2e;
+  --code-dot-maximize: #27c93f;
+  --inline-code-bg: rgba(175, 184, 193, 0.2);
+  --code-scrollbar-track: rgba(0, 0, 0, 0.05);
+  --code-scrollbar-thumb: rgba(0, 0, 0, 0.15);
+  --code-scrollbar-thumb-hover: rgba(80, 80, 80, 0.45);
+  --control-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.12);
+  --syntax-keyword: #8250df;
+  --syntax-string: #0a7f45;
+  --syntax-number: #0550ae;
+  --syntax-comment: #626c76;
+  --syntax-function: #953800;
+  --syntax-operator: #0550ae;
+  --syntax-variable: #24292f;
+  --syntax-deleted: #cf222e;
+  --syntax-inserted: #116329;
+  --callout-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --callout-warning-border: #f59e0b;
+  --callout-warning-bg: #fffbeb;
+  --callout-warning-title: #b45309;
+  --callout-tip-border: #10b981;
+  --callout-tip-bg: #f0fdf4;
+  --callout-tip-title: #047857;
+  --callout-important-border: #ef4444;
+  --callout-important-bg: #fef2f2;
+  --callout-important-title: #b91c1c;
+}
+
+[data-theme='dark'] .article-content {
+  --code-bg: #282c34;
+  --code-text: #abb2bf;
+  --code-border: rgba(255, 255, 255, 0.1);
+  --code-control-bg: #3e4451;
+  --code-title-bar-bg: #21252b;
+  --inline-code-bg: rgba(110, 118, 129, 0.3);
+  --code-scrollbar-track: rgba(0, 0, 0, 0.3);
+  --code-scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --code-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+  --control-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.32);
+  --syntax-keyword: #ff8b83;
+  --syntax-string: #a5d6ff;
+  --syntax-number: #79c0ff;
+  --syntax-comment: #a3afba;
+  --syntax-function: #d2a8ff;
+  --syntax-operator: #79c0ff;
+  --syntax-variable: #ffa657;
+  --syntax-deleted: #ffa198;
+  --syntax-inserted: #7ee787;
+  --callout-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  --callout-warning-border: #f59e0b;
+  --callout-warning-bg: #4a2c0d;
+  --callout-warning-title: #fde68a;
+  --callout-tip-border: #10b981;
+  --callout-tip-bg: #064e3b;
+  --callout-tip-title: #a7f3d0;
+  --callout-important-border: #ef4444;
+  --callout-important-bg: #7f1d1d;
+  --callout-important-title: #fecaca;
+}
+
+.article-content:lang(zh) {
+  font-family: var(--font-body-cjk);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.article-content:lang(zh) [data-slot='article-header'] h1,
+.article-content:lang(zh) .markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading-cjk);
+  letter-spacing: 0;
+}
+
+/* 桌面/移动端目录左边框激活指示与原生折叠箭头 */
+.toc-list a::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-4) - 1px);
+  top: 0.45rem;
+  bottom: 0.45rem;
+  width: 2px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
+}
+
+.toc-list a[aria-current='location']::before {
+  background: var(--primary);
+}
+
+[data-slot='toc-mobile']:not([open]) .toc-list a,
+[data-slot='toc-mobile']:not([open]) .toc-list a::before {
+  transition: none;
+}
+
+[data-slot='toc-mobile'] summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-slot='toc-mobile'] summary::marker {
+  content: "";
+}
+
+.markdown-body {
+  font-size: var(--text-lg); /* 内容字号 */
+  line-height: 1.7; /* 行高设置 */
+  color: var(--foreground);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.markdown-body :where(p, li, blockquote, figcaption, .callout, .callout-content) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.article-content:lang(zh) .markdown-body {
+  line-height: 1.78;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+.article-content:lang(zh) .markdown-body :where(p, li, blockquote, figcaption, .callout, .callout-content) {
+  line-break: strict;
+}
+
+/* 标题 */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  color: var(--foreground);
+  font-weight: 600;
+  margin-top: 1.5em;
+  margin-bottom: 0.75em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  scroll-margin-top: clamp(2rem, 6vh, 4rem);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.markdown-body h1 {
+  font-size: 2.25em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+}
+
+.markdown-body h2 {
+  font-size: 1.75em; 
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+}
+
+.markdown-body h3 {
+  font-size: 1.375em;
+}
+
+.markdown-body h4 {
+  font-size: 1.125em;
+}
+
+.markdown-body h5 {
+  font-size: 1em;
+}
+
+.markdown-body h6 {
+  color: var(--muted-foreground);
+  font-size: 0.9em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* 段落 */
+.markdown-body p {
+  margin-bottom: 1.25em;
+}
+
+.markdown-body strong {
+  color: var(--foreground);
+}
+
+.markdown-body mark {
+  background-color: var(--selection);
+  color: var(--foreground);
+  padding: 0.1em 0.25em;
+  border-radius: 4px;
+}
+
+.markdown-body del {
+  color: var(--muted-foreground);
+  text-decoration-thickness: 0.08em;
+}
+
+.markdown-body ins {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--primary) 55%, currentColor);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.markdown-body a ins {
+  text-decoration: none;
+}
+
+.markdown-body abbr[title],
+.markdown-body dfn[title] {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.markdown-body cite,
+.markdown-body dfn {
+  color: var(--foreground);
+  font-style: italic;
+}
+
+.markdown-body time {
+  color: inherit;
+}
+
+.markdown-body sup,
+.markdown-body sub {
+  position: relative;
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.markdown-body sup {
+  top: -0.5em;
+}
+
+.markdown-body sub {
+  bottom: -0.25em;
+}
+
+/* 链接：用 background-size 实现从左向右生长的下划线 */
+.markdown-body a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 0.08em;
+  padding-bottom: 0.05em;
+  transition: background-size 0.25s var(--ease-standard), color 0.2s var(--ease-standard);
+}
+
+.markdown-body a:hover,
+.markdown-body a:focus-visible {
+  background-size: 100% 0.08em;
+}
+
+/* 引用和提示块有额外底色，加粗的链接也要保持可辨认。 */
+.markdown-body :is(blockquote, .callout) a,
+.markdown-body :is(blockquote, .callout) a strong {
+  color: var(--primary-hover);
+}
+
+/* 列表 (无序和有序) */
+.markdown-body ul,
+.markdown-body ol {
+  margin-bottom: 1.25em;
+  padding-left: 1.8em;
+}
+
+/* 恢复列表标记：Tailwind v4 Preflight 会把 ul/ol 重置为 list-style:none */
+.markdown-body ul {
+  list-style: disc outside;
+}
+.markdown-body ol {
+  list-style: decimal outside;
+}
+.markdown-body ul ul {
+  list-style-type: circle;
+}
+.markdown-body ul ul ul {
+  list-style-type: square;
+}
+
+.markdown-body ul li,
+.markdown-body ol li {
+  margin-bottom: 0.5em;
+}
+
+.markdown-body ul li::marker {
+  color: var(--muted-foreground);
+}
+.markdown-body ol li::marker {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+
+.markdown-body dl {
+  margin: 1.25em 0;
+}
+
+.markdown-body dt {
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.markdown-body dd {
+  margin: 0.35em 0 0.9em 1.25em;
+  color: var(--muted-foreground);
+}
+
+.markdown-body .contains-task-list {
+  padding-left: 1.45em;
+}
+
+.markdown-body .task-list-item {
+  margin-left: 0;
+}
+
+.markdown-body input[type="checkbox"] {
+  width: 1em;
+  height: 1em;
+  margin: 0 0.5em 0.15em -1.4em;
+  accent-color: var(--primary);
+  cursor: default;
+  opacity: 1;
+  vertical-align: middle;
+}
+
+.markdown-body li:has(> input[type="checkbox"]) {
+  list-style: none;
+}
+
+/* 引用块 */
+.markdown-body blockquote {
+  position: relative;
+  margin: 1.5em 0;
+  padding: 1.05em 1.35em 1.05em 1.55em;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 10px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, transparent), transparent 48%),
+    color-mix(in srgb, var(--surface) 86%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 78%, var(--muted-foreground));
+  font-style: normal;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
+}
+
+.markdown-body blockquote::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 45%, transparent));
+}
+
+.markdown-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* 水平分割线 */
+.markdown-body hr {
+  border: 0;
+  height: 1px;
+  background-color: var(--border);
+  margin: 2.5em 0;
+}
+
+/* 图片 */
+.markdown-body figure {
+  margin: 1.7em auto;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px; 
+  margin: 1.5em auto;
+  display: block;
+  background-color: var(--accent);
+}
+
+.markdown-body a.zoomable-image {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  margin: 1.5em auto;
+  border-radius: 8px;
+  background: none;
+  cursor: zoom-in;
+}
+
+.markdown-body figure .zoomable-image,
+.markdown-body .zoomable-image img {
+  margin: 0 auto;
+}
+
+.markdown-body .zoomable-image img {
+  transition: box-shadow 0.2s var(--ease-standard), filter 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
+}
+
+.markdown-body .zoomable-image:hover img {
+  filter: saturate(1.03) contrast(1.02);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-2px);
+  }
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.12);
+}
+
+.markdown-body .zoomable-image:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.markdown-body figure img {
+  margin: 0 auto;
+}
+
+.markdown-body figcaption {
+  margin-top: 0.65em;
+  color: var(--muted-foreground);
+  font-size: 0.88em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.image-lightbox {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--background) 82%, black 18%);
+  backdrop-filter: blur(18px);
+  animation: overlay-in 0.2s var(--ease-standard) both;
+}
+
+.image-lightbox-stage {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.image-lightbox-stage.is-zoomed {
+  cursor: grab;
+}
+
+.image-lightbox-stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.image-lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
+  transform-origin: center center;
+  transition: transform 0.16s var(--ease-standard);
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.image-lightbox-stage.is-zoomed .image-lightbox-img {
+  cursor: grab;
+}
+
+.image-lightbox-stage.is-grabbing .image-lightbox-img {
+  cursor: grabbing;
+  transition: none;
+}
+
+.image-lightbox-toolbar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24), inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.image-lightbox-btn {
+  width: 2.625rem;
+  height: 2.625rem;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: 999px;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--background) 84%, transparent);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard);
+}
+
+.image-lightbox-btn svg {
+  width: 1.08rem;
+  height: 1.08rem;
+}
+
+.image-lightbox-btn:hover,
+.image-lightbox-btn:focus-visible {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-1px);
+  }
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.image-lightbox-btn.is-success {
+  color: var(--status-text);
+  background: var(--success-bg);
+  border-color: transparent;
+}
+
+.image-lightbox-btn.is-failed {
+  color: var(--status-text);
+  background: var(--danger-bg);
+  border-color: transparent;
+}
+
+.image-lightbox-status {
+  min-height: 1.5em;
+  color: var(--foreground);
+  font: 500 0.875rem/1.5 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (max-width: 31rem) {
+  .image-lightbox-toolbar {
+    width: min(100%, 16.5rem);
+    border-radius: 1.5rem;
+    gap: 0.25rem;
+  }
+
+  .image-lightbox-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* GFM tables */
+.markdown-body .markdown-table-scroll {
+  width: 100%;
+  margin: 1.5em 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+
+.markdown-body .markdown-table-scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.markdown-body table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 0.95em;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.7em 0.85em;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown-body .markdown-table-scroll th:first-child,
+.markdown-body .markdown-table-scroll td:first-child {
+  border-left: 0;
+}
+
+.markdown-body .markdown-table-scroll th:last-child,
+.markdown-body .markdown-table-scroll td:last-child {
+  border-right: 0;
+}
+
+.markdown-body .markdown-table-scroll tr:first-child th,
+.markdown-body .markdown-table-scroll tr:first-child td {
+  border-top: 0;
+}
+
+.markdown-body .markdown-table-scroll tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown-body th {
+  background-color: var(--secondary);
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.markdown-body tr:nth-child(even) td {
+  background-color: var(--surface);
+}
+
+/* 代码块基础样式 */
+.markdown-body pre:not(.code-container) {
+  overflow: auto;
+  margin: 1.75rem 0;
+  padding: 1rem;
+  color: var(--code-text);
+  background: var(--code-bg);
+}
+
+.markdown-body .code-window {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pre-bg) 92%, white 8%), var(--pre-bg));
+  color: var(--pre-text);
+  border: 1px solid color-mix(in srgb, var(--pre-border) 82%, var(--foreground) 18%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --window-controls-width: 7rem;
+}
+
+.markdown-body .code-block {
+  margin: 1.75rem 0;
+  --pre-bg: var(--code-bg);
+  --pre-text: var(--code-text);
+  --pre-border: var(--code-border);
+  --copy-btn-bg: var(--code-control-bg);
+  --copy-btn-text: var(--foreground);
+  --lang-badge-text: var(--code-text);
+  --expand-btn-bg: var(--code-control-bg);
+  --expand-btn-text: var(--foreground);
+  --title-bar-bg: var(--code-title-bar-bg);
+  --window-dot-close: var(--code-dot-close);
+  --window-dot-minimize: var(--code-dot-minimize);
+  --window-dot-maximize: var(--code-dot-maximize);
+  --scrollbar-track: var(--code-scrollbar-track);
+  --scrollbar-thumb: var(--code-scrollbar-thumb);
+}
+
+/* 窗口标题栏 */
+.markdown-body .code-block .window-controls {
+  position: relative;
+  height: 46px;
+  background:
+    radial-gradient(circle at 16px 0, color-mix(in srgb, white 14%, transparent), transparent 44px),
+    linear-gradient(180deg, color-mix(in srgb, var(--title-bar-bg) 92%, white 8%), var(--title-bar-bg));
+  display: flex;
+  align-items: center;
+  padding: 0 0.95rem;
+  border-bottom: 1px solid var(--pre-border);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.markdown-body .code-block .window-controls::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, white 8%, transparent), transparent);
+  opacity: 0.45;
+}
+
+/* 窗口操作按钮 */
+.markdown-body .code-block .window-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 12;
+}
+
+.markdown-body .code-block .window-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 14%, transparent);
+}
+
+.markdown-body .code-block .window-dot.close {
+  background-color: var(--window-dot-close);
+}
+
+.markdown-body .code-block .window-dot.minimize {
+  background-color: var(--window-dot-minimize);
+}
+
+.markdown-body .code-block .window-dot.maximize {
+  background-color: var(--window-dot-maximize);
+}
+
+/* 语言标识 */
+.markdown-body .code-block .code-block-language {
+  position: absolute;
+  top: 0;
+  left: var(--window-controls-width, 70px);
+  right: var(--window-controls-width, 70px);
+  height: 46px;
+  line-height: 46px;
+  text-align: center;
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--lang-badge-text) 86%, transparent);
+  background: transparent;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* 代码容器 */
+.markdown-body .code-block .code-container {
+  margin: 0;
+  padding: 16px 1.25rem 1.25rem;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 0.92rem;
+  line-height: 1.72;
+  scrollbar-gutter: stable;
+}
+
+.markdown-body .code-block .code-container:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
+}
+
+.markdown-body .code-block .code-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+  position: relative;
+  z-index: 12;
+}
+
+/* 复制按钮样式 */
+.markdown-body .code-block .code-block-copy-button {
+  position: relative;
+  min-width: 4.35rem;
+  height: 30px;
+  padding: 0 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--copy-btn-text);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--copy-btn-bg) 88%, white 12%), var(--copy-btn-bg));
+  border: 1px solid color-mix(in srgb, var(--pre-border) 72%, transparent);
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard), color 0.2s var(--ease-standard), opacity 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
+  z-index: 11;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+}
+
+.markdown-body .code-block .code-block-copy-button .cb-icon,
+.markdown-body .code-block-expand-button .cb-icon {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.markdown-body .code-block .code-block-copy-button svg,
+.markdown-body .code-block-expand-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.markdown-body .code-block .code-block-copy-button:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-1px);
+  }
+  box-shadow: var(--control-shadow);
+}
+
+.markdown-body .code-block .code-block-copy-button:focus-visible {
+  border-color: var(--primary);
+}
+
+.markdown-body .code-block .code-block-copy-button.is-copied {
+  background: var(--success-bg);
+  color: var(--status-text);
+  border-color: transparent;
+}
+
+.markdown-body .code-block .code-block-copy-button.is-failed {
+  background: var(--danger-bg);
+  color: var(--status-text);
+  border-color: transparent;
+}
+
+/* 无脚本时显示完整代码。加载中先预留空间，脚本失败仍可聚焦并滚动读完。 */
+.markdown-body .code-block button:disabled {
+  visibility: hidden;
+}
+
+.markdown-body .code-block-expand-button {
+  display: none;
+}
+
+.markdown-body .is-ready.is-long:not(.is-expanded) .code-container {
+  max-height: 274px;
+}
+
+.markdown-body .is-ready .code-block-expand-button {
+  display: flex;
+}
+
+@media (scripting: enabled) {
+  .markdown-body .is-long:not(.is-expanded) .code-container {
+    max-height: 274px;
+  }
+
+  .markdown-body .code-block-expand-button {
+    display: flex;
+  }
+}
+
+/* 展开/折叠按钮 */
+.markdown-body .code-block-expand-button {
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  margin: 0.9rem auto 1.2rem;
+  padding: 0.58rem 1.12rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--expand-btn-text);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--expand-btn-bg) 90%, white 10%), var(--expand-btn-bg));
+  border: 1px solid color-mix(in srgb, var(--border) 82%, var(--foreground) 18%);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard), color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
+  box-shadow: var(--control-shadow);
+}
+
+.markdown-body .code-block-expand-button .cb-icon {
+  transition: transform 0.2s var(--ease-standard);
+}
+
+.markdown-body .code-block-expand-button[aria-expanded="true"] .cb-icon {
+  transform: rotate(180deg);
+}
+
+.markdown-body .code-block-expand-button:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-2px);
+  }
+  box-shadow: var(--control-shadow-hover);
+}
+
+.markdown-body .code-block-expand-button:focus-visible {
+  border-color: var(--primary);
+  box-shadow: var(--control-shadow-hover);
+}
+
+/* 滚动条样式 */
+.markdown-body .code-block .code-container::-webkit-scrollbar {
+  height: 10px; /* 水平滚动条的高度 */
+  width: 10px;  /* 垂直滚动条的宽度 */
+}
+
+/* 滚动条轨道 (Track) - 默认样式 */
+.markdown-body .code-block .code-container::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 8px;
+}
+
+/* 滚动条滑块 (Thumb) */
+.markdown-body .code-block .code-container::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.markdown-body .code-block .code-container::-webkit-scrollbar-thumb:hover {
+  background: var(--code-scrollbar-thumb-hover);
+}
+
+/* 行内代码 */
+.markdown-body :not(pre) > code {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 0.9em;
+  background-color: var(--inline-code-bg);
+  border-radius: 4px;
+  font-family: var(--font-code);
+}
+
+.markdown-body kbd {
+  display: inline-block;
+  padding: 0.15em 0.45em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background-color: var(--secondary);
+  color: var(--foreground);
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+/* 代码高亮增强 */
+.markdown-body pre code {
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  background: transparent;
+  display: block;
+}
+
+.markdown-body pre code.hljs {
+  color: inherit;
+  background: transparent;
+}
+
+.markdown-body pre code .hljs-comment,
+.markdown-body pre code .hljs-quote {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.markdown-body pre code .hljs-keyword,
+.markdown-body pre code .hljs-selector-tag,
+.markdown-body pre code .hljs-doctag,
+.markdown-body pre code .hljs-literal,
+.markdown-body pre code .hljs-section,
+.markdown-body pre code .hljs-link {
+  color: var(--syntax-keyword);
+}
+
+.markdown-body pre code .hljs-string,
+.markdown-body pre code .hljs-regexp,
+.markdown-body pre code .hljs-template-variable,
+.markdown-body pre code .hljs-symbol,
+.markdown-body pre code .hljs-bullet {
+  color: var(--syntax-string);
+}
+
+.markdown-body pre code .hljs-number,
+.markdown-body pre code .hljs-built_in,
+.markdown-body pre code .hljs-builtin-name,
+.markdown-body pre code .hljs-formula,
+.markdown-body pre code .hljs-params {
+  color: var(--syntax-number);
+}
+
+.markdown-body pre code .hljs-operator {
+  color: var(--syntax-operator);
+}
+
+.markdown-body pre code .hljs-title,
+.markdown-body pre code .hljs-title.function_,
+.markdown-body pre code .hljs-function,
+.markdown-body pre code .hljs-type,
+.markdown-body pre code .hljs-class,
+.markdown-body pre code .hljs-tag,
+.markdown-body pre code .hljs-name,
+.markdown-body pre code .hljs-selector-id,
+.markdown-body pre code .hljs-selector-class,
+.markdown-body pre code .hljs-selector-attr,
+.markdown-body pre code .hljs-selector-pseudo,
+.markdown-body pre code .hljs-attribute {
+  color: var(--syntax-function);
+}
+
+.markdown-body pre code .hljs-variable,
+.markdown-body pre code .hljs-template-tag,
+.markdown-body pre code .hljs-meta,
+.markdown-body pre code .hljs-meta .hljs-keyword,
+.markdown-body pre code .hljs-meta .hljs-string,
+.markdown-body pre code .hljs-property,
+.markdown-body pre code .hljs-attr {
+  color: var(--syntax-variable);
+}
+
+.markdown-body pre code .hljs-subst {
+  color: inherit;
+}
+
+.markdown-body pre code .hljs-deletion {
+  color: var(--syntax-deleted);
+}
+
+.markdown-body pre code .hljs-addition {
+  color: var(--syntax-inserted);
+}
+
+.markdown-body pre code .hljs-emphasis {
+  font-style: italic;
+}
+
+.markdown-body pre code .hljs-strong {
+  font-weight: 700;
+}
+
+/* Callouts (提示块) */
+.markdown-body .callout {
+  --callout-accent: var(--primary);
+  --callout-background: var(--secondary);
+  --callout-title-color: var(--primary);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  position: relative;
+  overflow: hidden;
+  padding: 1.15em 1.45em 1.2em;
+  margin: 1.5em 0;
+  border: 1px solid color-mix(in srgb, var(--callout-accent) 26%, var(--border));
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--callout-accent) 14%, transparent), transparent 44%),
+    linear-gradient(180deg, color-mix(in srgb, var(--callout-background) 86%, var(--background)), var(--callout-background));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.05), var(--callout-shadow);
+}
+
+.markdown-body .callout::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--callout-accent), color-mix(in srgb, var(--callout-accent) 45%, transparent));
+}
+
+.markdown-body .callout-title {
+  position: relative;
+  font-weight: 700;
+  margin-bottom: 0.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--callout-title-color);
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+.markdown-body .callout-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1.15em;
+  height: 1.15em;
+  background-color: currentColor;
+  -webkit-mask: var(--callout-icon) center / contain no-repeat;
+  mask: var(--callout-icon) center / contain no-repeat;
+}
+
+.markdown-body .callout-type-name {
+  font-size: 0.88em;
+}
+
+.markdown-body .callout-content {
+  position: relative;
+}
+
+.markdown-body .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body .callout-content p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body details:not(.callout) {
+  margin: 1.4em 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.markdown-body details:not(.callout)[open] {
+  background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+}
+
+.markdown-body details:not(.callout) summary {
+  cursor: pointer;
+  padding: 0.8em 1em;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.markdown-body details:not(.callout) summary::marker {
+  color: var(--primary);
+}
+
+.markdown-body details:not(.callout) summary::-webkit-details-marker {
+  color: var(--primary);
+}
+
+.markdown-body details:not(.callout) summary:hover,
+.markdown-body details:not(.callout) summary:focus-visible {
+  color: var(--primary);
+}
+
+.markdown-body details:not(.callout)[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body details:not(.callout) > :not(summary) {
+  margin-left: 1em;
+  margin-right: 1em;
+}
+
+.markdown-body details:not(.callout) > :last-child {
+  margin-bottom: 1em;
+}
+
+.markdown-body details.callout {
+  padding: 0;
+}
+
+.markdown-body details.callout .callout-title {
+  margin-bottom: 0;
+  padding: 1em 1.5em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.markdown-body details.callout .callout-title::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-body details.callout .callout-title::marker {
+  content: "";
+}
+
+.markdown-body details.callout .callout-title::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-0.12em);
+  transition: transform 0.2s var(--ease-standard);
+}
+
+.markdown-body details.callout[open] .callout-title::after {
+  transform: rotate(225deg) translate(-0.05em, -0.05em);
+}
+
+.markdown-body details.callout .callout-content {
+  padding: 0 1.5em 1em;
+}
+
+.markdown-body .callout-note,
+.markdown-body .callout-info,
+.markdown-body .callout-todo {
+  --callout-accent: var(--primary);
+  --callout-background: var(--secondary);
+  --callout-title-color: var(--primary);
+}
+
+.markdown-body .callout-warning,
+.markdown-body .callout-caution,
+.markdown-body .callout-attention,
+.markdown-body .callout-question,
+.markdown-body .callout-help,
+.markdown-body .callout-faq {
+  --callout-accent: var(--callout-warning-border);
+  --callout-background: var(--callout-warning-bg);
+  --callout-title-color: var(--callout-warning-title);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.6 3.5 2.3 18a1.6 1.6 0 0 0 1.4 2.4h16.6A1.6 1.6 0 0 0 21.7 18L13.4 3.5a1.6 1.6 0 0 0-2.8 0z'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+
+.markdown-body .callout-tip,
+.markdown-body .callout-success,
+.markdown-body .callout-check,
+.markdown-body .callout-done {
+  --callout-accent: var(--callout-tip-border);
+  --callout-background: var(--callout-tip-bg);
+  --callout-title-color: var(--callout-tip-title);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 11.1V12a10 10 0 1 1-5.9-9.1'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E");
+}
+
+.markdown-body .callout-important,
+.markdown-body .callout-danger,
+.markdown-body .callout-error,
+.markdown-body .callout-fail,
+.markdown-body .callout-failure,
+.markdown-body .callout-missing,
+.markdown-body .callout-bug {
+  --callout-accent: var(--callout-important-border);
+  --callout-background: var(--callout-important-bg);
+  --callout-title-color: var(--callout-important-title);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9L7.9 2z'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+}
+
+.markdown-body .callout-example {
+  --callout-accent: var(--primary);
+  --callout-background: color-mix(in srgb, var(--primary) 9%, var(--background));
+  --callout-title-color: var(--primary);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 6-6 6 6 6'/%3E%3Cpath d='m16 6 6 6-6 6'/%3E%3C/svg%3E");
+}
+
+.markdown-body .callout-quote,
+.markdown-body .callout-cite {
+  --callout-accent: var(--muted-foreground);
+  --callout-background: var(--surface);
+  --callout-title-color: var(--muted-foreground);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+}
+
+/* KaTeX 数学公式显示模式 - 居中并添加一些边距 */
+.markdown-body .katex-display {
+  margin: 1.4em 0;
+  /* 宽公式横向滚动；纵向给足 padding，确保分式/大算符/矩阵等“较高”的公式不被裁切。
+     关键：overflow-x:auto 时若另一轴写成 visible，会被规范强制为 auto 从而纵向裁切，
+     这里改用 overflow-y:hidden 配合足够的纵向 padding，既能横向滚动又不切顶切底。 */
+  padding: 0.85em 0.3em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+/* 客户端导航至含公式文章时，在按需 KaTeX CSS 到达前隐藏供读屏用的 MathML 节点，避免双份闪烁。 */
+.markdown-body .katex-mathml {
+  position: absolute;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 0;
+  border: 0;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+
+.markdown-body .katex {
+  line-height: normal;
+}
+
+.markdown-body .katex-display > .katex {
+  display: inline-block;
+  min-width: max-content;
+  padding: 0.1em 0;
+}
+
+.markdown-body .katex .vlist-t,
+.markdown-body .katex .vlist-r {
+  overflow: visible;
+}
+
+.markdown-body .footnotes,
+.markdown-body [data-footnotes] {
+  margin-top: 2.5em;
+  padding-top: 1em;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.92em;
+}
+
+.markdown-body .footnotes ol,
+.markdown-body [data-footnotes] ol {
+  padding-left: 1.45em;
+}
+
+.markdown-body .footnotes li,
+.markdown-body [data-footnotes] li {
+  margin-bottom: 0.45em;
+}
+
+.markdown-body .footnotes li:target,
+.markdown-body [data-footnotes] li:target {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+
+.markdown-body [data-footnote-ref] {
+  margin-left: 0.08em;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.markdown-body [data-footnote-backref] {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* 标题锚点链接 */
+.markdown-body .anchor-heading-link {
+  opacity: 0;
+  margin-left: 0.5em;
+  color: var(--primary);
+  text-decoration: none;
+  transition: opacity 0.2s var(--ease-standard);
+}
+
+/* 鼠标悬停在标题上时显示锚点链接 */
+.markdown-body h1:hover .anchor-heading-link,
+.markdown-body h2:hover .anchor-heading-link,
+.markdown-body h3:hover .anchor-heading-link,
+.markdown-body h4:hover .anchor-heading-link,
+.markdown-body h5:hover .anchor-heading-link,
+.markdown-body h6:hover .anchor-heading-link {
+  opacity: 1;
+}
+
+.markdown-body h1:focus-within .anchor-heading-link,
+.markdown-body h2:focus-within .anchor-heading-link,
+.markdown-body h3:focus-within .anchor-heading-link,
+.markdown-body h4:focus-within .anchor-heading-link,
+.markdown-body h5:focus-within .anchor-heading-link,
+.markdown-body h6:focus-within .anchor-heading-link,
+.markdown-body .anchor-heading-link:focus-visible {
+  opacity: 1;
+}
+
+/* 后置安全富媒体嵌入卡片与容器 */
+.markdown-body .markdown-embed-video video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.markdown-body .markdown-embed-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.markdown-body .markdown-embed-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.markdown-body .markdown-embed-name {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.markdown-body .markdown-embed-size {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.markdown-body .markdown-embed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.markdown-body .markdown-embed-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.markdown-body .markdown-embed-sandbox iframe {
+  display: block;
+  width: 100%;
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+@variant narrow {
+  .markdown-body .code-block .code-block-language {
+    left: 4.2rem;
+    right: 5.7rem;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .markdown-body .code-block .code-container {
+    padding: 14px 14px 16px;
+    font-size: 0.85rem;
+  }
+
+  .markdown-body .code-block .code-block-copy-button {
+    min-width: 4rem;
+    height: 28px;
+    padding: 0 0.5rem;
+  }
+}

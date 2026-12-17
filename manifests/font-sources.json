@@ -1,0 +1,107 @@
+{
+  "说明": [
+    "拉丁字体直接取自 Google Fonts 的可变字重 100–900 正体分片，自托管于 public/fonts/。",
+    "简体中文字体采用官方静态 400 + 700 TrueType（.ttf）源字体，经离线锁版 cn-font-split 切分后托管至 Cloudflare R2（CORS Access-Control-Allow-Origin: *）。",
+    "OG 分享图复用静态 NotoSerifSC-Regular.ttf（上传至 R2 公开不可变路径，构建期经 SHA-256 校验与进程内单例缓存读取）。",
+    "分发时保留字体内的版权与 SIL OFL 1.1 许可信息，随站点提供以下四份完整许可文本。"
+  ],
+  "googleFontsRevision": "97b86ff6f36da243cc5de16185f9e82eebec2970",
+  "publicSansNotice": "https://raw.githubusercontent.com/uswds/public-sans/e40fcf567e44b4f5f08a658247663275fa1ad741/LICENSE.md",
+  "cjkStatic": {
+    "NotoSerifSC-Regular.ttf": {
+      "family": "Noto Serif SC",
+      "slug": "noto-serif-sc",
+      "weight": 400,
+      "format": "ttf",
+      "ogSource": true,
+      "url": "https://github.com/notofonts/noto-cjk/releases",
+      "sha256": "c358a69de3df5f423a8946a7b03e3126fb6ba116f1130a463455b4e39e1f0742",
+      "license": "OFL-NotoSerifSC.txt"
+    },
+    "NotoSerifSC-Bold.ttf": {
+      "family": "Noto Serif SC",
+      "slug": "noto-serif-sc",
+      "weight": 700,
+      "format": "ttf",
+      "url": "https://github.com/notofonts/noto-cjk/releases",
+      "sha256": "9c6a2ba736e4b499c84f65ce366bd3625c0401885fd3e585ace50fb738b96ff6",
+      "license": "OFL-NotoSerifSC.txt"
+    },
+    "NotoSansSC-Regular.ttf": {
+      "family": "Noto Sans SC",
+      "slug": "noto-sans-sc",
+      "weight": 400,
+      "format": "ttf",
+      "url": "https://github.com/notofonts/noto-cjk/releases",
+      "sha256": "d45f67f0a7c0ca3f256950777ce6a61cc7ce5f9696d02900cbbaac25f8aa7d16",
+      "license": "OFL-NotoSansSC.txt"
+    },
+    "NotoSansSC-Bold.ttf": {
+      "family": "Noto Sans SC",
+      "slug": "noto-sans-sc",
+      "weight": 700,
+      "format": "ttf",
+      "url": "https://github.com/notofonts/noto-cjk/releases",
+      "sha256": "9a38ae0ab28cd5a256f9ea8e00dedc688aac17f7915fcb000572990afa956b96",
+      "license": "OFL-NotoSansSC.txt"
+    }
+  },
+  "licenses": {
+    "OFL-NotoSansSC.txt": {
+      "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc/OFL.txt",
+      "originalSha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
+    },
+    "OFL-NotoSerifSC.txt": {
+      "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifsc/OFL.txt",
+      "originalSha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+    },
+    "OFL-Fraunces.txt": {
+      "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/fraunces/OFL.txt",
+      "originalSha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+      "sha256": "6732d6cc72c5d09292ff754dc1f39d9ea14918f74e87a17afa3f00a5120c3d48",
+      "version": "Version 1.000;[b76b70a41]",
+      "copyright": "Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)"
+    },
+    "OFL-PublicSans.txt": {
+      "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/publicsans/OFL.txt",
+      "originalSha256": "157a9e77f7580246e97c769490e2e977ae94399f9d30f4556015c41fe8c28bac",
+      "sha256": "510d6e86ca0681edd7c5669df50c24b372a4d96b80bf507c2d29585132a24718",
+      "version": "Version 2.001",
+      "copyright": "Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)"
+    }
+  },
+  "latin": {
+    "fraunces-latin.woff2": {
+      "url": "https://fonts.gstatic.com/s/fraunces/v40/6NUu8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib14c7qv8oRcTn.woff2",
+      "sha256": "9234dcb19905a7b7e4c47de77050026151bea7f79372688ae3bc5f16d6aec746",
+      "license": "OFL-Fraunces.txt"
+    },
+    "fraunces-latin-ext.woff2": {
+      "url": "https://fonts.gstatic.com/s/fraunces/v40/6NUu8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib14c1qv8oRcTnaIM.woff2",
+      "sha256": "29ae7c6a3247c8b7b5021fb17102fdde85b856d3d6075b67319bf643a7e49c62",
+      "license": "OFL-Fraunces.txt"
+    },
+    "fraunces-vietnamese.woff2": {
+      "url": "https://fonts.gstatic.com/s/fraunces/v40/6NUu8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib14c0qv8oRcTnaIM.woff2",
+      "sha256": "7bbef0ca7153d9d7891ad69f95d34f75bf9370b1698d2866ab0a5db09a919b2e",
+      "license": "OFL-Fraunces.txt"
+    },
+    "public-sans-latin.woff2": {
+      "url": "https://fonts.gstatic.com/s/publicsans/v21/ijwRs572Xtc6ZYQws9YVwnNGfJ7QwOk1.woff2",
+      "sha256": "c1b6da516e0062e9c2f341b3a51dd2d621d946da72f06c6cfe05fd9d2dd8622d",
+      "license": "OFL-PublicSans.txt"
+    },
+    "public-sans-latin-ext.woff2": {
+      "url": "https://fonts.gstatic.com/s/publicsans/v21/ijwRs572Xtc6ZYQws9YVwnNIfJ7QwOk1Fig.woff2",
+      "sha256": "1c8a26c0ed4312dacc36670714794c9f4b4a0972ccb45f2936646bd8d444d5f8",
+      "license": "OFL-PublicSans.txt"
+    },
+    "public-sans-vietnamese.woff2": {
+      "url": "https://fonts.gstatic.com/s/publicsans/v21/ijwRs572Xtc6ZYQws9YVwnNJfJ7QwOk1Fig.woff2",
+      "sha256": "e43b193880fdb1d6adf494192bcdf77b008cafe910b0cb07d44d46a564d1cdae",
+      "license": "OFL-PublicSans.txt"
+    }
+  }
+}

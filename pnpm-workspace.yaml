@@ -1,0 +1,13 @@
+allowBuilds:
+  esbuild: false
+  fsevents: false
+  sharp: true
+catalog:
+  katex: "0.19.1"
+  sharp: "^0.35.6"
+overrides:
+  postcss: "^8.5.26"
+  sharp: "catalog:"
+  brace-expansion@^1.0.0: "^1.1.18"
+  rehype-katex>katex: "catalog:"
+  micromark-extension-math>katex: "catalog:"

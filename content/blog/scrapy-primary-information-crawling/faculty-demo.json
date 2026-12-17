@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "示例教师甲",
+    "Position": "讲师",
+    "Email": "demo-a@example.invalid",
+    "Research": "信息检索\n数据可视化",
+    "Link": "https://example.invalid/faculty/a"
+  },
+  {
+    "Name": "示例教师乙",
+    "Position": "副教授",
+    "Email": "demo-b@example.invalid",
+    "Research": "图书管理",
+    "Link": "https://example.invalid/faculty/b"
+  },
+  {
+    "Name": "示例教师丙",
+    "Position": "教授",
+    "Email": "demo-c@example.invalid",
+    "Research": "计算方法",
+    "Link": "https://example.invalid/faculty/c"
+  }
+]
