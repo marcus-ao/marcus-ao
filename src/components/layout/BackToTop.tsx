@@ -5,6 +5,12 @@ import { ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
 
+const COMPACT_MEDIA_QUERY = '(max-width: 768px)';
+const SHOW_AFTER_SCROLL_Y = 300;
+const MOBILE_REVEAL_UP_DELTA = 24;
+const MOBILE_HIDE_DOWN_DELTA = 12;
+const MOBILE_BOTTOM_THRESHOLD = 24;
+
 type BackToTopProps = {
   label?: string;
   locale?: string;
@@ -17,9 +23,59 @@ export default function BackToTop({ label = 'Back to the top', locale }: BackToT
   const visibleRef = useRef(false);
 
   useEffect(() => {
+    const compactMedia = window.matchMedia(COMPACT_MEDIA_QUERY);
+    const getClampedScrollY = () => {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      return {
+        currentY: Math.min(maxScroll, Math.max(0, window.scrollY)),
+        maxScroll,
+      };
+    };
+
+    let lastY = getClampedScrollY().currentY;
+    let anchorY = lastY;
+    let direction: 'up' | 'down' | null = null;
+    let mobileRevealed = false;
+
     const updateVisibility = () => {
       frameRef.current = null;
-      const shouldShow = window.scrollY > 300;
+      const { currentY, maxScroll } = getClampedScrollY();
+      let shouldShow = false;
+
+      if (currentY <= SHOW_AFTER_SCROLL_Y) {
+        mobileRevealed = false;
+        anchorY = currentY;
+        direction = null;
+      } else {
+        const delta = currentY - lastY;
+        if (delta > 0) {
+          if (direction !== 'down') {
+            direction = 'down';
+            anchorY = lastY;
+          }
+          if (currentY - anchorY >= MOBILE_HIDE_DOWN_DELTA) {
+            mobileRevealed = false;
+          }
+        } else if (delta < 0) {
+          if (direction !== 'up') {
+            direction = 'up';
+            anchorY = lastY;
+          }
+          if (anchorY - currentY >= MOBILE_REVEAL_UP_DELTA) {
+            mobileRevealed = true;
+          }
+        }
+
+        if (compactMedia.matches) {
+          // 手机端单列阅读时，向下浏览隐藏按钮避免遮挡正文；回滚或到达页底留白区再显示。
+          const remaining = maxScroll - currentY;
+          shouldShow = mobileRevealed || remaining <= MOBILE_BOTTOM_THRESHOLD;
+        } else {
+          shouldShow = true;
+        }
+      }
+
+      lastY = currentY;
 
       if (visibleRef.current === shouldShow) {
         return;
@@ -29,7 +85,7 @@ export default function BackToTop({ label = 'Back to the top', locale }: BackToT
       setShowScrollTop(shouldShow);
     };
 
-    const handleScroll = () => {
+    const scheduleUpdate = () => {
       if (frameRef.current !== null) {
         return;
       }
@@ -37,14 +93,22 @@ export default function BackToTop({ label = 'Back to the top', locale }: BackToT
       frameRef.current = window.requestAnimationFrame(updateVisibility);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(document.body);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    compactMedia.addEventListener('change', scheduleUpdate);
     updateVisibility();
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      compactMedia.removeEventListener('change', scheduleUpdate);
 
       if (frameRef.current !== null) {
         window.cancelAnimationFrame(frameRef.current);
+        frameRef.current = null;
       }
     };
   }, []);

@@ -45,12 +45,12 @@ export default function ReadingProgress() {
   return (
     <div
       data-slot="reading-progress"
-      className="fixed top-0 right-0 left-0 z-[1100] h-[3px] bg-transparent"
+      className="pointer-events-none fixed top-0 right-0 left-0 z-[1100] h-[3px] bg-transparent"
       aria-hidden="true"
     >
       <div
         ref={progressBarRef}
-        className="h-full w-full origin-left scale-x-0 bg-primary transition-transform duration-[120ms] ease-linear will-change-transform"
+        className="h-full w-full origin-left [transform:scaleX(0)] bg-primary transition-transform duration-[120ms] ease-linear will-change-transform"
       />
     </div>
   );

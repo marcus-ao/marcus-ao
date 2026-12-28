@@ -58,7 +58,7 @@ export default function ArticlePageShell({ post, body, adjacent }: ArticlePageSh
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto my-8 grid w-full max-w-5xl grid-cols-[minmax(0,75ch)_clamp(9rem,10vw,11.5rem)] justify-between gap-[clamp(1.5rem,4vw,3rem)] box-border px-5 py-4 compact:flex compact:max-w-[min(76ch,100%)] compact:flex-col"
+        className="mx-auto my-8 grid w-full max-w-5xl grid-cols-[minmax(0,75ch)_clamp(9rem,10vw,11.5rem)] justify-between gap-[clamp(1.5rem,4vw,3rem)] box-border px-5 py-4 compact:mb-0 compact:flex compact:max-w-[min(76ch,100%)] compact:flex-col compact:pb-[calc(5.75rem+env(safe-area-inset-bottom))]"
         lang={locale}
       >
         <TableOfContents

@@ -162,9 +162,35 @@ export async function readArticle(page: Page) {
     id,
   );
   assert.ok(!await toc.evaluate(el => (el as HTMLDetailsElement).open));
-  await page.locator('[data-slot="scroll-to-top"]').click();
+  const progressBar = page.locator('[data-slot="reading-progress"] > div');
+  await page.waitForFunction(() => {
+    const bar = document.querySelector<HTMLElement>('[data-slot="reading-progress"] > div');
+    return Boolean(bar && bar.getBoundingClientRect().width > 10);
+  });
+  assert.equal(await progressBar.evaluate(el => getComputedStyle(el).scale), 'none');
+  const backToTop = page.locator('[data-slot="scroll-to-top"]');
+  await page.waitForFunction(() => document.querySelector('[data-slot="scroll-to-top"]')?.getAttribute('data-visible') === 'false');
+  await page.evaluate(() => window.scrollBy({ top: -80, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('[data-slot="scroll-to-top"]')?.getAttribute('data-visible') === 'true');
+  await page.evaluate(() => window.scrollBy({ top: 80, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('[data-slot="scroll-to-top"]')?.getAttribute('data-visible') === 'false');
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('[data-slot="scroll-to-top"]')?.getAttribute('data-visible') === 'true');
+  await page.waitForFunction(() => {
+    const bar = document.querySelector<HTMLElement>('[data-slot="reading-progress"] > div');
+    return Boolean(bar && Math.abs(bar.getBoundingClientRect().width - window.innerWidth) < 2);
+  });
+  const bottomOverlap = await page.evaluate(() => {
+    const article = document.querySelector('[data-slot="article-content"]')?.getBoundingClientRect();
+    const button = document.querySelector('[data-slot="scroll-to-top"]')?.getBoundingClientRect();
+    if (!article || !button) return Number.POSITIVE_INFINITY;
+    return article.bottom - button.top;
+  });
+  assert.ok(bottomOverlap <= 0, '页底返回顶部按钮与正文重叠 ' + bottomOverlap.toFixed(1) + 'px');
+  await backToTop.click();
   await expectFocused(page.locator('main'));
   await page.waitForFunction(() => !location.hash && scrollY === 0);
+  await page.waitForFunction(() => document.querySelector('[data-slot="scroll-to-top"]')?.getAttribute('data-visible') === 'false');
 
   await page.goto(MATH_ARTICLE);
   await page.locator('.zoomable-image').first().waitFor();
@@ -211,6 +237,11 @@ export async function responsiveCards(page: Page) {
   await page.waitForFunction(() => {
     const menu = document.querySelector('[data-slot="toc-desktop"]');
     return Boolean(menu && Math.abs(menu.getBoundingClientRect().top - parseFloat(getComputedStyle(menu).top)) < 2);
+  });
+  await page.waitForFunction(() => document.querySelector('[data-slot="scroll-to-top"]')?.getAttribute('data-visible') === 'true');
+  await page.waitForFunction(() => {
+    const bar = document.querySelector<HTMLElement>('[data-slot="reading-progress"] > div');
+    return Boolean(bar && bar.getBoundingClientRect().width > 10);
   });
   await page.goBack();
   await image.waitFor();

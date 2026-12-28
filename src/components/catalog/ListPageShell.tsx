@@ -45,7 +45,7 @@ export default function ListPageShell({
 
       <BackToTop label={backToTopLabel} locale={locale} />
 
-      <footer lang={locale} className="mx-auto mt-[50px] w-full max-w-5xl box-border px-5 pt-5 pb-5 text-center compact:px-[15px] narrow:px-2.5">
+      <footer lang={locale} className="mx-auto mt-[50px] w-full max-w-5xl box-border px-5 pt-5 pb-5 text-center compact:px-[15px] compact:pb-[calc(5.75rem+env(safe-area-inset-bottom))] narrow:px-2.5">
         <div className="mt-5 w-full border-t border-border pt-5 text-center">
           <p className="m-0 p-0 text-[0.9rem] text-muted-foreground narrow:text-[0.8rem]">
             {footerText}
