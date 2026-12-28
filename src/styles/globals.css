@@ -129,9 +129,12 @@
   background-color: var(--selection);
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
+/* 放入 @layer base，确保组件内 focus-visible:outline-none 等 Tailwind 工具类可正常覆写全局焦点外框。 */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
 }
 
 [aria-current='page'] {

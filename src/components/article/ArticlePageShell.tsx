@@ -109,7 +109,7 @@ export default function ArticlePageShell({ post, body, adjacent }: ArticlePageSh
                     key={tag}
                     variant="secondary"
                     asChild
-                    className="px-3 py-1 text-[0.9rem] font-medium leading-[1.4] no-underline hover:bg-primary/[0.08] hover:border-primary/35 hover:text-primary-hover focus-visible:bg-primary/[0.08] focus-visible:border-primary/35 focus-visible:text-primary-hover"
+                    className="border-transparent bg-primary/[0.08] px-3 py-1 text-[0.84rem] font-medium leading-[1.35] text-primary-hover no-underline dark:bg-primary/[0.14] hover:border-primary/30 hover:bg-primary/[0.14] hover:text-primary-hover dark:hover:bg-primary/[0.22] focus-visible:border-primary/30 focus-visible:bg-primary/[0.14] focus-visible:text-primary-hover"
                   >
                     <Link data-slot="article-tag" href={createTagHref(tag)} prefetch={false}>
                       #{tag}
@@ -143,7 +143,7 @@ export default function ArticlePageShell({ post, body, adjacent }: ArticlePageSh
             </nav>
           )}
         </article>
-        <BackToTop label={chinese ? '返回顶部' : 'Back to the top'} />
+        <BackToTop label={chinese ? '返回顶部' : 'Back to the top'} locale={locale} />
       </main>
     </>
   );

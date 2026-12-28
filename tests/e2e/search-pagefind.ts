@@ -62,6 +62,7 @@ export async function searchAndEmail(page: Page) {
   const results = page.locator('[data-slot="search-result"]');
   await trigger.click();
   await expectFocused(field);
+  assert.equal(await field.evaluate(el => getComputedStyle(el).outlineStyle), 'none', '搜索输入框聚焦时不应出现外置焦点框');
   await results.first().waitFor();
   assert.ok(await results.count() >= 9, '空查询默认全站列表数量不足');
 

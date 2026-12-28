@@ -13,7 +13,7 @@ export function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        'flex h-full w-full flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground',
+        'flex h-full w-full flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground',
         className,
       )}
       {...props}
@@ -33,13 +33,19 @@ export function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className={cn('flex items-center gap-2.5 border-b border-border px-3.5', wrapperClassName)}
+      className={cn(
+        'group flex items-center gap-3 border-b border-border/80 px-4 transition-colors duration-200 ease-[var(--ease-standard)] focus-within:border-primary/45',
+        wrapperClassName,
+      )}
     >
-      <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <Search
+        className="size-[18px] shrink-0 text-muted-foreground transition-colors duration-200 ease-[var(--ease-standard)] group-focus-within:text-primary"
+        aria-hidden="true"
+      />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          'flex h-12 w-full min-w-0 bg-transparent py-3 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-14 w-full min-w-0 border-0 bg-transparent py-3.5 text-[0.98rem] text-foreground outline-none focus:outline-none focus-visible:outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         {...props}
@@ -57,7 +63,7 @@ export function CommandList({
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        'max-h-[min(68dvh,560px)] flex-1 overflow-y-auto overflow-x-hidden p-2',
+        'max-h-[min(62dvh,500px)] flex-1 overflow-y-auto overflow-x-hidden p-2.5 [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]',
         className,
       )}
       {...props}
@@ -72,7 +78,7 @@ export function CommandEmpty({
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn('px-3 py-6 text-center text-sm text-muted-foreground', className)}
+      className={cn('px-4 py-10 text-center text-sm text-muted-foreground', className)}
       {...props}
     />
   );
@@ -85,7 +91,10 @@ export function CommandGroup({
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
-      className={cn('overflow-hidden text-foreground', className)}
+      className={cn(
+        'overflow-hidden text-foreground [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col [&_[cmdk-group-items]]:gap-1',
+        className,
+      )}
       {...props}
     />
   );
@@ -99,7 +108,7 @@ export function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        'relative flex cursor-pointer select-none flex-col gap-1 rounded-lg border border-transparent px-3 py-2.5 text-sm outline-none transition-colors duration-150 data-[selected=true]:border-primary/30 data-[selected=true]:bg-secondary data-[selected=true]:shadow-[inset_2px_0_0_var(--primary)] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
+        'group relative flex cursor-pointer select-none flex-col gap-1.5 rounded-xl border border-transparent px-3.5 py-3 text-sm outline-none focus-visible:outline-none transition-[background-color,border-color,color] duration-150 ease-[var(--ease-standard)] data-[selected=true]:border-primary/20 data-[selected=true]:bg-primary/[0.06] dark:data-[selected=true]:bg-primary/[0.11] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
         className,
       )}
       {...props}

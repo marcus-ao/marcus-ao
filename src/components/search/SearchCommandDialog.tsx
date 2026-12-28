@@ -10,7 +10,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { Search, X } from 'lucide-react';
+import { ArrowUpRight, Calendar, Search, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,6 +36,7 @@ import {
 import { hasOpenModal } from '@/lib/utils/modal-controller';
 
 const labels = {
+  clear: 'Clear',
   close: 'Close search',
   loadFailed: 'Search index could not be loaded.',
   loading: 'Searching…',
@@ -336,7 +337,7 @@ function SearchDialogBody({
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent
         id={dialogId}
-        className="top-[min(12vh,5rem)] translate-y-0 max-w-[680px] gap-0 overflow-hidden rounded-xl p-0 narrow:top-3 narrow:w-[calc(100%-1.5rem)]"
+        className="top-[min(11vh,5.5rem)] translate-y-0 max-w-[640px] gap-0 overflow-hidden rounded-2xl border-border/90 p-0 narrow:top-3 narrow:w-[calc(100%-1.5rem)]"
         onOpenAutoFocus={event => {
           event.preventDefault();
           inputRef.current?.focus();
@@ -394,16 +395,32 @@ function SearchDialogBody({
             }}
             onKeyDownCapture={handleInputKeyDownCapture}
             trailing={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-9 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
-                aria-label={labels.close}
-                onClick={closeDialog}
-              >
-                <X className="size-4" aria-hidden="true" />
-              </Button>
+              <div className="flex shrink-0 items-center gap-1">
+                {query && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                    onClick={() => {
+                      setQuery('');
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    {labels.clear}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label={labels.close}
+                  onClick={closeDialog}
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
             }
           />
 
@@ -413,7 +430,7 @@ function SearchDialogBody({
 
           <CommandList aria-busy={searching}>
             {showError ? (
-              <div className="flex flex-col items-start gap-3 p-3 text-sm text-muted-foreground">
+              <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted-foreground">
                 <p className="m-0">{labels.loadFailed}</p>
                 <Button
                   type="button"
@@ -439,29 +456,22 @@ function SearchDialogBody({
                     data-href={item.href}
                     onSelect={() => navigateTo(item.href)}
                   >
-                    <div className="flex items-center gap-2">
-                      <Badge
-                        variant="secondary"
-                        className="bg-primary/10 text-primary-hover text-[0.75rem] capitalize"
-                      >
-                        {labels.sectionLabels[item.section]}
-                      </Badge>
-                      {item.date && (
-                        <span className="text-xs text-muted-foreground">
-                          {item.date}
-                        </span>
-                      )}
+                    <div className="flex items-start justify-between gap-3">
+                      <strong className="font-serif text-[1rem] font-semibold leading-snug text-foreground transition-colors duration-150 group-data-[selected=true]:text-primary-hover wrap-anywhere">
+                        {item.title}
+                      </strong>
+                      <ArrowUpRight
+                        className="mt-0.5 size-4 shrink-0 text-primary-hover opacity-0 transition-[opacity,transform] duration-150 ease-[var(--ease-standard)] group-data-[selected=true]:translate-x-0.5 group-data-[selected=true]:-translate-y-0.5 group-data-[selected=true]:opacity-100 motion-reduce:transform-none"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <strong className="text-sm font-semibold text-foreground wrap-anywhere">
-                      {item.title}
-                    </strong>
                     {item.excerptSegments && item.excerptSegments.length > 0 ? (
-                      <p className="m-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground wrap-anywhere">
+                      <p className="m-0 line-clamp-2 text-[0.82rem] leading-[1.58] text-muted-foreground wrap-anywhere">
                         {item.excerptSegments.map((segment, index) =>
                           segment.highlighted ? (
                             <mark
                               key={index}
-                              className="rounded bg-selection px-0.5 text-foreground"
+                              className="rounded-sm bg-selection px-1 py-0.5 font-medium text-foreground"
                             >
                               {segment.text}
                             </mark>
@@ -471,10 +481,24 @@ function SearchDialogBody({
                         )}
                       </p>
                     ) : item.description ? (
-                      <p className="m-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground wrap-anywhere">
+                      <p className="m-0 line-clamp-2 text-[0.82rem] leading-[1.58] text-muted-foreground wrap-anywhere">
                         {item.description}
                       </p>
                     ) : null}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <Badge
+                        variant="secondary"
+                        className="border-transparent bg-primary/[0.08] px-2 py-0.5 text-[0.72rem] font-medium leading-none text-primary-hover dark:bg-primary/[0.14]"
+                      >
+                        {labels.sectionLabels[item.section]}
+                      </Badge>
+                      {item.date && (
+                        <span className="inline-flex items-center gap-1 leading-none">
+                          <Calendar className="size-3 shrink-0" aria-hidden="true" />
+                          {item.date}
+                        </span>
+                      )}
+                    </div>
                   </CommandItem>
                 ))}
               </CommandGroup>

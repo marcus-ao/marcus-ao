@@ -246,6 +246,28 @@ export async function responsiveCards(page: Page) {
   await page.goBack();
   await image.waitFor();
   assert.equal(await image.evaluate(el => el.getBoundingClientRect().width), 200);
+
+  // Share 列表仅有少量条目时，常见笔记本桌面视口应一屏完整呈现页脚文案，无需额外滚动。
+  await page.setViewportSize({ width: 1280, height: 772 });
+  await page.goto('/share');
+  await page.locator('footer p').waitFor();
+  const shareFitsOneScreen = await page.evaluate(() => {
+    const footerP = document.querySelector('footer p')?.getBoundingClientRect();
+    return Boolean(
+      footerP
+      && document.documentElement.scrollHeight <= window.innerHeight
+      && footerP.bottom <= window.innerHeight,
+    );
+  });
+  assert.ok(shareFitsOneScreen, 'Share 页面在 1280×772 视口中未能一屏完整展示页脚文案');
+
+  // 标签详情页外壳文案与语言应与 Blog/Share/Tags 保持统一英文。
+  await page.goto('/tags/NLP');
+  await page.locator('footer p').waitFor();
+  assert.equal(await page.locator('main a[href="/tags"]').textContent(), 'All tags');
+  assert.equal(await page.locator('footer p').textContent(), 'Filtered notes, same thread of curiosity.');
+  assert.equal(await page.locator('[data-slot="scroll-to-top"]').getAttribute('aria-label'), 'Back to the top');
+  assert.equal(await page.locator('main').getAttribute('lang'), 'en-US');
 }
 
 /** 验证文章短小节深链接、hashchange 与桌面目录高亮状态机。 */

@@ -23,7 +23,7 @@ export default function RecoveryPage({ onRetry }: { onRetry?: () => void }) {
       className="mx-auto w-full max-w-5xl flex-1 px-5 py-[clamp(2rem,12vh,8rem)]"
     >
       <div role={onRetry ? 'alert' : undefined}>
-        <h1 className="font-serif text-[clamp(2rem,1.3rem_+_2.6vw,2.5rem)] leading-tight tracking-[-0.02em]">
+        <h1 className="font-serif text-[clamp(2rem,1.3rem_+_2.6vw,2.5rem)] leading-[1.18] tracking-[-0.02em]">
           {onRetry ? 'This page couldn’t load' : '404 · Page not found'}
         </h1>
         <p className="mt-4 text-muted-foreground">
@@ -48,7 +48,7 @@ export default function RecoveryPage({ onRetry }: { onRetry?: () => void }) {
               {/* 出错时整页导航，避免依赖已损坏的客户端路由状态。 */}
               <a
                 href={href}
-                className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:text-primary-hover"
+                className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 transition-colors duration-200 ease-[var(--ease-standard)] hover:text-primary-hover"
               >
                 {label}
               </a>

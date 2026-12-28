@@ -86,7 +86,7 @@ export default function PostCard({ post }: PostCardProps) {
               <Badge
                 key={tag}
                 variant="secondary"
-                className="bg-primary/[0.08] px-2.5 py-0.5 text-[0.75rem] font-medium leading-none text-primary hover:bg-primary/[0.12] hover:border-transparent hover:text-primary"
+                className="border-transparent bg-primary/[0.08] px-2.5 py-0.5 text-[0.75rem] font-medium leading-none text-primary-hover dark:bg-primary/[0.14] hover:border-transparent hover:bg-primary/[0.12] hover:text-primary-hover"
               >
                 {tag}
               </Badge>

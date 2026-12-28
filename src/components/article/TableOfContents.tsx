@@ -435,7 +435,7 @@ export default function TableOfContents({
       <aside
         ref={desktopTocRef}
         data-slot="toc-desktop"
-        className="col-start-2 row-start-1 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-auto border-l border-border bg-transparent py-[0.15rem] pl-4 text-[0.86rem] leading-[1.45] text-muted-foreground [scrollbar-width:thin] compact:hidden"
+        className="col-start-2 row-start-1 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-auto border-l border-border bg-transparent py-[0.15rem] pl-4 text-[0.86rem] leading-[1.45] text-muted-foreground [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] compact:hidden"
         aria-label={ariaLabel}
       >
         <p className="mt-0 mb-2 text-[0.76rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
