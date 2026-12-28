@@ -18,9 +18,10 @@ type PostCardProps = {
 
 export default function PostCard({ post }: PostCardProps) {
   const cardClassName =
-    'group grid grid-cols-[200px_minmax(0,1fr)] items-start gap-7 w-full cursor-pointer text-inherit no-underline transition-transform duration-300 ease-[var(--ease-standard)] animate-[fade-up_0.45s_var(--ease-standard)_both] motion-safe:hover:-translate-y-[5px] motion-safe:focus-visible:-translate-y-[5px] motion-reduce:animate-none motion-reduce:transition-none compact:grid-cols-[150px_minmax(0,1fr)] compact:gap-5 narrow:grid-cols-1 narrow:gap-4';
+    'group grid grid-cols-[180px_minmax(0,1fr)] items-start gap-7 w-full cursor-pointer text-inherit no-underline transition-transform duration-300 ease-[var(--ease-standard)] animate-[fade-up_0.45s_var(--ease-standard)_both] motion-safe:hover:-translate-y-1 motion-safe:focus-visible:-translate-y-1 motion-reduce:animate-none motion-reduce:transition-none compact:grid-cols-[140px_minmax(0,1fr)] compact:gap-5 narrow:grid-cols-1 narrow:gap-4';
   const tags = (post.tags ?? []).slice(0, 3);
-  const hasAlbumMeta = Boolean(post.album || post.artist || post.albumDate);
+  const albumSubline = [post.artist, post.albumDate].filter(Boolean).join(' · ');
+  const hasAlbumMeta = Boolean(post.album || albumSubline);
   const hasInfoRow = Boolean(tags.length || post.date || post.readingTime);
   const isBypassOptimizer =
     process.env.NODE_ENV === 'development' ||
@@ -34,37 +35,32 @@ export default function PostCard({ post }: PostCardProps) {
       href={post.link}
       lang={post.locale}
     >
-      <div className="narrow:mx-auto narrow:w-full narrow:max-w-[220px]">
+      <div className="narrow:mx-auto narrow:w-full narrow:max-w-[200px]">
         <div
           data-slot="post-image-frame"
-          className="relative aspect-square w-full overflow-hidden rounded-xl bg-accent shadow-[var(--shadow-1)] transition-shadow duration-300 ease-[var(--ease-standard)] group-hover:shadow-[var(--shadow-3)] group-focus-visible:shadow-[var(--shadow-3)]"
+          className="relative aspect-square w-full overflow-hidden rounded-lg bg-accent shadow-[var(--shadow-1)] transition-shadow duration-300 ease-[var(--ease-standard)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/[0.08] dark:after:ring-white/[0.12] group-hover:shadow-[var(--shadow-3)] group-focus-visible:shadow-[var(--shadow-3)]"
         >
           <Image
             src={post.image}
             unoptimized={isBypassOptimizer}
             alt=""
             fill
-            sizes="(max-width: 480px) 220px, (max-width: 768px) 150px, 200px"
+            sizes="(max-width: 480px) 200px, (max-width: 768px) 140px, 180px"
             placeholder="blur"
             blurDataURL={BLUR_DATA_URL}
-            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03] motion-safe:group-focus-visible:scale-[1.03] motion-reduce:transition-none"
+            className="object-cover"
           />
         </div>
         {hasAlbumMeta && (
-          <div className="mt-3 text-center">
+          <div className="mt-2.5 text-left narrow:text-center">
             {post.album && (
-              <p className="m-0 text-[0.95rem] font-medium leading-tight text-foreground">
+              <p className="m-0 line-clamp-1 text-[0.82rem] font-medium leading-snug text-foreground">
                 {post.album}
               </p>
             )}
-            {post.artist && (
-              <p className="mt-0.5 mb-0 text-[0.85rem] text-muted-foreground">
-                {post.artist}
-              </p>
-            )}
-            {post.albumDate && (
-              <p className="mt-1.5 mb-0 text-[0.78rem] text-muted-foreground">
-                {post.albumDate}
+            {albumSubline && (
+              <p className="mt-0.5 mb-0 line-clamp-1 text-[0.75rem] leading-snug text-muted-foreground">
+                {albumSubline}
               </p>
             )}
           </div>

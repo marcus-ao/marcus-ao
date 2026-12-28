@@ -48,14 +48,14 @@ export default function Home() {
               {profileData.bio}
             </p>
           </div>
-          <div className="image-container relative h-[240px] w-[240px] shrink-0 overflow-hidden rounded-lg border border-border animate-[fade-up_0.55s_var(--ease-standard)_0.08s_both] motion-reduce:animate-none narrow:h-[200px] narrow:w-[200px]">
+          <div className="image-container relative aspect-[4/5] w-[248px] shrink-0 overflow-hidden rounded-2xl bg-accent shadow-[var(--shadow-2)] transition-[translate,box-shadow] duration-300 ease-[var(--ease-standard)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/[0.08] dark:after:ring-white/[0.1] motion-safe:hover:-translate-y-1 hover:shadow-[var(--shadow-3)] animate-[fade-up_0.55s_var(--ease-standard)_0.08s_both] motion-reduce:animate-none motion-reduce:transition-none compact:w-[220px] narrow:w-[200px]">
             <Image
               src={profileData.image + imageQuery}
               unoptimized={process.env.NODE_ENV === 'development'}
               alt={profileData.name}
               fill
-              sizes="240px"
-              className="object-cover"
+              sizes="(max-width: 480px) 200px, (max-width: 768px) 220px, 248px"
+              className="object-cover object-[center_22%]"
               preload
             />
           </div>

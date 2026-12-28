@@ -218,7 +218,7 @@ export async function responsiveCards(page: Page) {
   const image = link.locator('[data-slot="post-image-frame"]');
   for (const width of [320, 479, 480, 481, 767, 768, 769, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    const expected = width <= 480 ? 220 : width <= 768 ? 150 : 200;
+    const expected = width <= 480 ? 200 : width <= 768 ? 140 : 180;
     assert.equal(await image.evaluate(el => el.getBoundingClientRect().width), expected, '卡片断点 ' + width);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
@@ -245,7 +245,7 @@ export async function responsiveCards(page: Page) {
   });
   await page.goBack();
   await image.waitFor();
-  assert.equal(await image.evaluate(el => el.getBoundingClientRect().width), 200);
+  assert.equal(await image.evaluate(el => el.getBoundingClientRect().width), 180);
 
   // Share 列表仅有少量条目时，常见笔记本桌面视口应一屏完整呈现页脚文案，无需额外滚动。
   await page.setViewportSize({ width: 1280, height: 772 });
