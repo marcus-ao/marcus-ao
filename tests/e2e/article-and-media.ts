@@ -268,6 +268,61 @@ export async function responsiveCards(page: Page) {
   assert.equal(await page.locator('footer p').textContent(), 'Filtered notes, same thread of curiosity.');
   assert.equal(await page.locator('[data-slot="scroll-to-top"]').getAttribute('aria-label'), 'Back to the top');
   assert.equal(await page.locator('main').getAttribute('lang'), 'en-US');
+
+  // 验证列表滚动位记忆与顶栏智能返回（含连续翻篇保留初位、重复点当前栏目回顶、跨栏切入回顶、搜索直达回顶与浏览器后退恢复）。
+  await page.setViewportSize({ width: 1280, height: 772 });
+  await page.goto('/blog');
+  await page.locator('main a[data-slot="post-card"]').first().waitFor();
+  const targetCard = page.locator('main a[data-slot="post-card"][href="/blog/scrapy-primary-information-crawling"]');
+  await page.evaluate(() => window.scrollTo({ top: 820, behavior: 'instant' }));
+  await page.waitForFunction(() => Math.abs(window.scrollY - 820) <= 2);
+  const leftBlogY = await page.evaluate(() => Math.round(window.scrollY));
+  await targetCard.click();
+  await page.waitForURL(url => url.pathname === '/blog/scrapy-primary-information-crawling');
+  await page.locator('[data-slot="markdown-body"]').waitFor();
+
+  // 1) 标准返回：文章页点顶栏 Blog，精确回到离开时的滚动位且不退回顶部。
+  const navBlog = page.locator('header nav a[href="/blog"]');
+  const navHome = page.locator('header nav a[href="/"]');
+  await navBlog.click();
+  await page.waitForURL(url => url.pathname === '/blog');
+  await page.waitForFunction(expected => Math.abs(window.scrollY - expected) <= 4, leftBlogY);
+
+  // 2) 连续翻篇：从原位置进文章 A -> 点下一篇进文章 B -> 点顶栏 Blog，仍回最初离开列表的位置。
+  await targetCard.click();
+  await page.waitForURL(url => url.pathname === '/blog/scrapy-primary-information-crawling');
+  const nextArticle = page.locator('nav[aria-label="相邻文章"] a').last();
+  const nextHref = await nextArticle.getAttribute('href');
+  assert.ok(nextHref && nextHref.startsWith('/blog/'));
+  await nextArticle.click();
+  await page.waitForURL(url => url.pathname === nextHref);
+  await page.locator('[data-slot="markdown-body"]').waitFor();
+  await navBlog.click();
+  await page.waitForURL(url => url.pathname === '/blog');
+  await page.waitForFunction(expected => Math.abs(window.scrollY - expected) <= 4, leftBlogY);
+
+  // 3) 已在当前列表页再次点顶栏 Blog：回到顶部。
+  await navBlog.click();
+  await page.waitForFunction(() => window.scrollY === 0);
+
+  // 4) 跨栏/首页切入与搜索直达文章：回到顶部而非串用旧位置。
+  await page.evaluate(() => window.scrollTo({ top: 760, behavior: 'instant' }));
+  await targetCard.click();
+  await page.waitForURL(url => url.pathname === '/blog/scrapy-primary-information-crawling');
+  await navHome.click();
+  await page.waitForURL(url => url.pathname === '/');
+  await navBlog.click();
+  await page.waitForURL(url => url.pathname === '/blog');
+  await page.waitForFunction(() => window.scrollY === 0);
+
+  // 5) 浏览器原生后退（popstate）恢复滚动位。
+  await page.evaluate(() => window.scrollTo({ top: 780, behavior: 'instant' }));
+  const beforeBackY = await page.evaluate(() => Math.round(window.scrollY));
+  await targetCard.click();
+  await page.waitForURL(url => url.pathname === '/blog/scrapy-primary-information-crawling');
+  await page.goBack();
+  await page.waitForURL(url => url.pathname === '/blog');
+  await page.waitForFunction(expected => Math.abs(window.scrollY - expected) <= 4, beforeBackY);
 }
 
 /** 验证文章短小节深链接、hashchange 与桌面目录高亮状态机。 */

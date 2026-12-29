@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 import Link from 'next/link';
 import BackToTop from '@/components/layout/BackToTop';
+import ListScrollManager from './ListScrollManager';
 
 type ListPageShellProps = {
   backToTopLabel?: string;
@@ -43,6 +44,7 @@ export default function ListPageShell({
         {children}
       </main>
 
+      <ListScrollManager />
       <BackToTop label={backToTopLabel} locale={locale} />
 
       <footer lang={locale} className="mx-auto mt-7 w-full max-w-5xl box-border px-5 pb-6 text-center compact:px-[15px] compact:pb-[calc(5.75rem+env(safe-area-inset-bottom))] narrow:px-2.5">

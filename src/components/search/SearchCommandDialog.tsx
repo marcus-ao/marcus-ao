@@ -34,6 +34,7 @@ import {
   type PagefindHit,
 } from '@/lib/search/pagefind-client';
 import { hasOpenModal } from '@/lib/utils/modal-controller';
+import { clearNavReturnSection } from '@/lib/utils/list-scroll';
 
 const labels = {
   clear: 'Clear',
@@ -282,6 +283,7 @@ function SearchDialogBody({
 
   const navigateTo = useCallback(
     (href: string) => {
+      clearNavReturnSection();
       closeDialog();
       router.push(href);
     },
