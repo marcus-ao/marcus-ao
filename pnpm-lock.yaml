@@ -243,9 +243,6 @@ importers:
       rehype-external-links:
         specifier: ^3.0.0
         version: 3.0.0
-      rehype-highlight:
-        specifier: ^7.0.2
-        version: 7.0.2
       rehype-katex:
         specifier: ^7.0.1
         version: 7.0.1
@@ -276,6 +273,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
+      shiki:
+        specifier: ^4.8.3
+        version: 4.8.3
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
@@ -1253,6 +1253,37 @@ packages:
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
+
+  '@shikijs/core@4.8.3':
+    resolution: {integrity: sha512-gMEJ06JRc3ENitcN/z47h/G1FhgqYmQx9CR67ByAfLW4sUXeXkMDW25N/BPSo/IhQKZpXN2ZtQ2V3JzYr8upSw==}
+    engines: {node: '>=20'}
+
+  '@shikijs/engine-javascript@4.8.3':
+    resolution: {integrity: sha512-5vdQ1gJ8AUwMk7XHTQ0OcyxT2NhRtHTOdk/NvwEm/D28ql5bXs0toBTr6J1178rwfslWiXnA0oCNdaZEOJro6Q==}
+    engines: {node: '>=20'}
+
+  '@shikijs/engine-oniguruma@4.8.3':
+    resolution: {integrity: sha512-yrPs+6wtK9+5HS6nSqlK0x2S2w7KQibNlvwXOiiXEYIaxLBTHBUk5u+oxrdmaVsnoyZ1ibfoN2bEfGs2QvkI5w==}
+    engines: {node: '>=20'}
+
+  '@shikijs/langs@4.8.3':
+    resolution: {integrity: sha512-YEcDgTu20OfqOQrSyhSs/3Q8fIUigr0H7K4csxuXAsvKV6qzPPNBdj9imCSkIRjOAhw7hBGXsI6048y4BYmhcg==}
+    engines: {node: '>=20'}
+
+  '@shikijs/primitive@4.8.3':
+    resolution: {integrity: sha512-3Hi50hRKxU4sZ90gIxTJB1WCKnYQgt8C28Q9Hmaj6smutqXd7Wk0Woo1xqOBVNsMYTz4EXoI3cOrjzein1emcw==}
+    engines: {node: '>=20'}
+
+  '@shikijs/themes@4.8.3':
+    resolution: {integrity: sha512-ayFNX3UPqrLTDnRh2uXZ3y4lFTUL0fsNOzvRkqtBrxyvYqaCoXNpP5p2uSHVyVw6BL2xbke4Zv1HPIIA4j+LHA==}
+    engines: {node: '>=20'}
+
+  '@shikijs/types@4.8.3':
+    resolution: {integrity: sha512-VpkobmbZgIelQbgGlfK/l9F64d671VQTA3OT9yrtyQFGABVEo2B0QJ/kKDnCjGk7CpZWOqBhodAxDP7FGFLM8Q==}
+    engines: {node: '>=20'}
+
+  '@shikijs/vscode-textmate@10.1.0':
+    resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
   '@smithy/core@3.42.1':
     resolution: {integrity: sha512-j+w0qglaXu1XIrNyhKS/rPr4nMghZ0/xmiVMJnNiWMvAV8JYSLaht8xGMUPMM6FMjfb952H8kuGBvfhwm/t4FQ==}
@@ -2279,10 +2310,6 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
-  highlight.js@11.11.2:
-    resolution: {integrity: sha512-oaXMACAU0kzOMXBjWpNcX+vlwSBCIAiZ9BHa7gA15NOTtT2L/l8OSZDuqS2XppOhZBPJ7hm4o8ep2kyuip2uEQ==}
-    engines: {node: '>=12.0.0'}
-
   html-void-elements@3.0.0:
     resolution: {integrity: sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg==}
 
@@ -2575,9 +2602,6 @@ packages:
     resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
     hasBin: true
 
-  lowlight@3.3.0:
-    resolution: {integrity: sha512-0JNhgFoPvP6U6lE/UdVsSq99tn6DhjjpAj5MxG49ewd2mOBVtwWYIT8ClyABhq198aXXODMU6Ox8DrGy/CpTZQ==}
-
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
@@ -2824,6 +2848,12 @@ packages:
     resolution: {integrity: sha512-gXah6aZrcUxjWg2zR2MwouP2eHlCBzdV4pygudehaKXSGW4v2AsRQUK+lwwXhii6KFZcunEnmSUoYp5CXibxtA==}
     engines: {node: '>= 0.4'}
 
+  oniguruma-parser@0.12.2:
+    resolution: {integrity: sha512-6HVa5oIrgMC6aA6WF6XyyqbhRPJrKR02L20+2+zpDtO5QAzGHAUGw5TKQvwi5vctNnRHkJYmjAhRVQF2EKdTQw==}
+
+  oniguruma-to-es@4.3.6:
+    resolution: {integrity: sha512-csuQ9x3Yr0cEIs/Zgx/OEt9iBw9vqIunAPQkx19R/fiMq2oGVTgcMqO/V3Ybqefr1TBvosI6jU539ksaBULJyA==}
+
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
@@ -2954,6 +2984,15 @@ packages:
     resolution: {integrity: sha512-00o4I+DVrefhv+nX0ulyi3biSHCPDe+yLv5o/p6d/UVlirijB8E16FtfwSAi4g3tcqrQ4lRAqQSoFEZJehYEcw==}
     engines: {node: '>= 0.4'}
 
+  regex-recursion@6.0.2:
+    resolution: {integrity: sha512-0YCaSCq2VRIebiaUviZNs0cBz1kg5kVS2UKUfNIx8YVs1cN3AV7NTctO5FOKBA+UT2BPJIWZauYHPqJODG50cg==}
+
+  regex-utilities@2.3.0:
+    resolution: {integrity: sha512-8VhliFJAWRaUiVvREIiW2NXXTmHs4vMNnSzuJVhscgmGav3g9VDxLrQndI3dZZVVdp0ZO/5v0xmX516/7M9cng==}
+
+  regex@6.1.0:
+    resolution: {integrity: sha512-6VwtthbV4o/7+OaAF9I5L5V3llLEsoPyq9P1JVXkedTP33c7MfCG0/5NOPcSJn0TzXcG9YUrR0gQSWioew3LDg==}
+
   regexp.prototype.flags@1.5.4:
     resolution: {integrity: sha512-dYqgNSZbDwkaJ2ceRd9ojCGjBq+mOm9LmtXnAnEGyHhN/5R7iDW2TRw3h+o/jCFxus3P2LfWIIiwowAjANm7IA==}
     engines: {node: '>= 0.4'}
@@ -2963,9 +3002,6 @@ packages:
 
   rehype-external-links@3.0.0:
     resolution: {integrity: sha512-yp+e5N9V3C6bwBeAC4n796kc86M4gJCdlVhiMTxIrJG5UHDMh+PJANf9heqORJbt1nrCbDwIlAZKjANIaVBbvw==}
-
-  rehype-highlight@7.0.2:
-    resolution: {integrity: sha512-k158pK7wdC2qL3M5NcZROZ2tR/l7zOzjxXd5VGdcfIyoijjQqpHd3JKtYSBDpDZ38UI2WJWuFAtkMDxmx5kstA==}
 
   rehype-katex@7.0.1:
     resolution: {integrity: sha512-OiM2wrZ/wuhKkigASodFoo8wimG3H12LWQaH8qSPVJn9apWKFSH3YOCtbKpBorTVw/eI7cuT21XBbvwEswbIOA==}
@@ -3071,6 +3107,10 @@ packages:
   shebang-regex@3.0.0:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
+
+  shiki@4.8.3:
+    resolution: {integrity: sha512-mlxdAIdrGSLIfSqRIJnz5T1QTICO4YlE70AiUiPAbY9s0SfUoOC34nfBzP5tyt3CYyyT0tZOUqpISlp3w8q0OQ==}
+    engines: {node: '>=20'}
 
   side-channel-list@1.0.1:
     resolution: {integrity: sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==}
@@ -4169,6 +4209,46 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@rtsao/scc@1.1.0': {}
+
+  '@shikijs/core@4.8.3':
+    dependencies:
+      '@shikijs/primitive': 4.8.3
+      '@shikijs/types': 4.8.3
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+      hast-util-to-html: 9.0.7
+
+  '@shikijs/engine-javascript@4.8.3':
+    dependencies:
+      '@shikijs/types': 4.8.3
+      '@shikijs/vscode-textmate': 10.1.0
+      oniguruma-to-es: 4.3.6
+
+  '@shikijs/engine-oniguruma@4.8.3':
+    dependencies:
+      '@shikijs/types': 4.8.3
+      '@shikijs/vscode-textmate': 10.1.0
+
+  '@shikijs/langs@4.8.3':
+    dependencies:
+      '@shikijs/types': 4.8.3
+
+  '@shikijs/primitive@4.8.3':
+    dependencies:
+      '@shikijs/types': 4.8.3
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+
+  '@shikijs/themes@4.8.3':
+    dependencies:
+      '@shikijs/types': 4.8.3
+
+  '@shikijs/types@4.8.3':
+    dependencies:
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+
+  '@shikijs/vscode-textmate@10.1.0': {}
 
   '@smithy/core@3.42.1':
     dependencies:
@@ -5399,8 +5479,6 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  highlight.js@11.11.2: {}
-
   html-void-elements@3.0.0: {}
 
   ignore@5.3.2: {}
@@ -5661,12 +5739,6 @@ snapshots:
   loose-envify@1.4.0:
     dependencies:
       js-tokens: 4.0.0
-
-  lowlight@3.3.0:
-    dependencies:
-      '@types/hast': 3.0.5
-      devlop: 1.1.0
-      highlight.js: 11.11.2
 
   lru-cache@5.1.1:
     dependencies:
@@ -6127,6 +6199,14 @@ snapshots:
       define-properties: 1.2.1
       es-object-atoms: 1.1.2
 
+  oniguruma-parser@0.12.2: {}
+
+  oniguruma-to-es@4.3.6:
+    dependencies:
+      oniguruma-parser: 0.12.2
+      regex: 6.1.0
+      regex-recursion: 6.0.2
+
   optionator@0.9.4:
     dependencies:
       deep-is: 0.1.4
@@ -6256,6 +6336,16 @@ snapshots:
       get-proto: 1.0.1
       which-builtin-type: 1.2.1
 
+  regex-recursion@6.0.2:
+    dependencies:
+      regex-utilities: 2.3.0
+
+  regex-utilities@2.3.0: {}
+
+  regex@6.1.0:
+    dependencies:
+      regex-utilities: 2.3.0
+
   regexp.prototype.flags@1.5.4:
     dependencies:
       call-bind: 1.0.9
@@ -6282,14 +6372,6 @@ snapshots:
       is-absolute-url: 4.0.1
       space-separated-tokens: 2.0.2
       unist-util-visit: 5.2.0
-
-  rehype-highlight@7.0.2:
-    dependencies:
-      '@types/hast': 3.0.5
-      hast-util-to-text: 4.0.5
-      lowlight: 3.3.0
-      unist-util-visit: 5.2.0
-      vfile: 6.0.3
 
   rehype-katex@7.0.1:
     dependencies:
@@ -6475,6 +6557,17 @@ snapshots:
       shebang-regex: 3.0.0
 
   shebang-regex@3.0.0: {}
+
+  shiki@4.8.3:
+    dependencies:
+      '@shikijs/core': 4.8.3
+      '@shikijs/engine-javascript': 4.8.3
+      '@shikijs/engine-oniguruma': 4.8.3
+      '@shikijs/langs': 4.8.3
+      '@shikijs/themes': 4.8.3
+      '@shikijs/types': 4.8.3
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
 
   side-channel-list@1.0.1:
     dependencies:

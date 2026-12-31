@@ -73,8 +73,8 @@
   --muted-foreground: #6b6b6b;
   --accent: #eaeaea;
   --accent-foreground: #1a1a1a;
-  --destructive: #ff5f56;
-  --destructive-foreground: #121212;
+  --destructive: #fcebec;
+  --destructive-foreground: #a61e28;
   --border: #eaeaea;
   --input: #eaeaea;
   --ring: #6d4aff;
@@ -82,9 +82,20 @@
   --panel-bg: #ffffff;
   --email-address-bg: #f5f5f5;
   --control-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
-  --success-bg: #27c93f;
-  --danger-bg: #ff5f56;
-  --status-text: #121212;
+  --action-tint-bg: #efedfb;
+  --action-tint-bg-hover: #e5e1f8;
+  --action-tint-border: #d5cef4;
+  --action-tint-border-hover: #c3b8ee;
+  --action-tint-text: #463894;
+  --success-bg: #e6f4ec;
+  --success-border: #bedfcc;
+  --success-text: #145c40;
+  --danger-bg: #fcebec;
+  --danger-border: #f3c1c5;
+  --danger-text: #a61e28;
+  --feedback-color-duration: 340ms;
+  --feedback-press-duration: 160ms;
+  --feedback-press-scale: 0.982;
   --shadow-1: 0 1px 2px rgba(17, 17, 26, 0.04), 0 2px 8px rgba(17, 17, 26, 0.05);
   --shadow-2: 0 2px 6px rgba(17, 17, 26, 0.06), 0 8px 24px rgba(17, 17, 26, 0.07);
   --shadow-3: 0 6px 16px rgba(17, 17, 26, 0.08), 0 16px 40px rgba(17, 17, 26, 0.10);
@@ -110,8 +121,8 @@
   --muted-foreground: #9a9a9a;
   --accent: #2a2a2a;
   --accent-foreground: #ececec;
-  --destructive: #ff5f56;
-  --destructive-foreground: #121212;
+  --destructive: #391c20;
+  --destructive-foreground: #f7a6ac;
   --border: #2a2a2a;
   --input: #2a2a2a;
   --ring: #a78bfa;
@@ -119,6 +130,17 @@
   --panel-bg: #1e1e1e;
   --email-address-bg: #2d2d2d;
   --control-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  --action-tint-bg: #26233a;
+  --action-tint-bg-hover: #312c4a;
+  --action-tint-border: #3d375c;
+  --action-tint-border-hover: #524a7a;
+  --action-tint-text: #d1c9fa;
+  --success-bg: #163126;
+  --success-border: #285643;
+  --success-text: #8ce0bc;
+  --danger-bg: #391c20;
+  --danger-border: #5f2d34;
+  --danger-text: #f7a6ac;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.36);
   --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.40), 0 8px 24px rgba(0, 0, 0, 0.46);
   --shadow-3: 0 6px 16px rgba(0, 0, 0, 0.48), 0 16px 40px rgba(0, 0, 0, 0.55);
@@ -135,6 +157,121 @@
     outline: 2px solid var(--primary);
     outline-offset: 3px;
   }
+}
+
+/* 全站统一的柔雾交互与状态反馈样式契约：由 FeedbackButton 组件与代码块/灯箱等原生控件共同消费。 */
+[data-feedback-surface] {
+  transition:
+    background-color var(--feedback-color-duration) var(--ease-standard),
+    border-color var(--feedback-color-duration) var(--ease-standard),
+    color var(--feedback-color-duration) var(--ease-standard),
+    transform var(--feedback-press-duration) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-feedback-surface]:active:not(:disabled) {
+    transform: scale(var(--feedback-press-scale));
+  }
+}
+
+.feedback-content-track {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+[data-feedback-surface="tinted"] {
+  background-color: var(--action-tint-bg);
+  border: 1px solid var(--action-tint-border);
+  color: var(--action-tint-text);
+  font-weight: 650;
+  letter-spacing: -0.006em;
+}
+
+[data-feedback-surface="tinted"]:not([data-feedback-state="success"]):not([data-feedback-state="failed"]):hover:not(:disabled) {
+  background-color: var(--action-tint-bg-hover);
+  border-color: var(--action-tint-border-hover);
+  color: var(--action-tint-text);
+}
+
+[data-feedback-state="success"],
+[data-feedback-state="success"]:hover,
+[data-feedback-state="success"]:focus-visible {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+  font-weight: 650;
+  letter-spacing: -0.006em;
+}
+
+[data-feedback-state="failed"],
+[data-feedback-state="failed"]:hover,
+[data-feedback-state="failed"]:focus-visible {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+  font-weight: 650;
+  letter-spacing: -0.006em;
+}
+
+/* 对称图标位叠层形变 + 对勾一笔勾出 + 文案微浮入（从容阻尼节奏，无重排抖动） */
+.feedback-icon-stack {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.feedback-icon-layer {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.54);
+  filter: blur(2px);
+  transition:
+    opacity 280ms var(--ease-standard),
+    transform 360ms cubic-bezier(0.22, 1.24, 0.36, 1),
+    filter 260ms ease;
+}
+
+[data-feedback-surface]:not([data-feedback-state="success"]):not([data-feedback-state="failed"]) .feedback-icon-layer[data-icon="idle"],
+[data-feedback-state="success"] .feedback-icon-layer[data-icon="success"],
+[data-feedback-state="failed"] .feedback-icon-layer[data-icon="failed"] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.feedback-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 380ms var(--ease-standard) 70ms;
+}
+
+[data-feedback-state="success"] .feedback-check-path {
+  stroke-dashoffset: 0;
+}
+
+@keyframes feedback-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+    filter: blur(1.2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.feedback-label-animated {
+  display: inline-block;
+  animation: feedback-label-in 320ms var(--ease-standard) both;
 }
 
 [aria-current='page'] {
@@ -364,7 +501,12 @@ dialog.site-modal::backdrop {
   }
 
   .social-link:hover .social-icon,
-  .social-link:focus-visible .social-icon {
+  .social-link:focus-visible .social-icon,
+  [data-feedback-surface]:active:not(:disabled) {
     transform: none;
+  }
+
+  .feedback-check-path {
+    stroke-dashoffset: 0;
   }
 }

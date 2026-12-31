@@ -11,14 +11,20 @@ type FontSourcesManifest = {
   licenses: Record<string, { sha256: string }>;
 };
 
-export function verifyFont(name: string, bytes: Buffer, required: string, variable = false) {
+export function verifyFont(
+  name: string,
+  bytes: Buffer,
+  required: string,
+  variable: boolean | { min: number; max: number } = false,
+) {
   const missing: string[] = [];
   try {
     const font = create(bytes);
     const expected = name.endsWith('.woff2') ? 'WOFF2' : 'WOFF';
     if (font.type !== expected) throw new Error('字体格式不符');
     const weight = font.variationAxes.wght;
-    if (variable ? weight?.min !== 100 || weight.max !== 900 : weight || font['OS/2'].usWeightClass !== 400) {
+    const range = variable === true ? { min: 100, max: 900 } : variable;
+    if (range ? weight?.min !== range.min || weight.max !== range.max : weight || font['OS/2'].usWeightClass !== 400) {
       throw new Error('字重不符');
     }
     for (const char of required) {
@@ -32,7 +38,7 @@ export function verifyFont(name: string, bytes: Buffer, required: string, variab
   if (missing.length) throw new Error('fonts/' + name + ' 缺少 ' + missing.length + ' 个码点 ' + missing.slice(0, 20).join(' '));
 }
 
-/** 仅校验自托管拉丁可变字体（6 份 WOFF2）与 4 份 OFL 许可文件；中文全量分片已迁至 R2，不再阻断生僻汉字。 */
+/** 校验自托管拉丁可变字体（8 份 WOFF2）与 5 份 OFL 许可文件；中文全量分片由 R2 提供，不再阻断生僻汉字。 */
 export async function verifyFonts() {
   const fontsDir = path.join(PROJECT_ROOT, 'public/fonts');
   const sourcesPath = path.join(PROJECT_ROOT, 'manifests/font-sources.json');
@@ -58,6 +64,9 @@ export async function verifyFonts() {
       verifyFont(name + '-' + subset + '.woff2', await readRegular(name + '-' + subset + '.woff2'), '', true);
     }
   }
+  for (const file of ['jetbrains-mono-latin.woff2', 'jetbrains-mono-italic-latin.woff2']) {
+    verifyFont(file, await readRegular(file), LATIN_ASCII, { min: 100, max: 800 });
+  }
 
-  console.log('拉丁字体与许可校验通过（6 份 WOFF2、4 份 OFL 许可，中文字体由 R2 分片提供）');
+  console.log('拉丁字体与许可校验通过（8 份 WOFF2、5 份 OFL 许可，中文字体由 R2 分片提供）');
 }

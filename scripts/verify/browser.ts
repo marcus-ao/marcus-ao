@@ -10,7 +10,10 @@ import { PROJECT_ROOT } from '@/lib/config/paths';
 import { mediaR2At, type R2MediaEntry } from '@/lib/content/assets';
 import { A11Y_NOT_FOUND_PATH, runA11yAudit } from '../../tests/e2e/a11y-audit';
 import {
+  codeBlockExperience,
+  codeBlockScriptFailure,
   E2E_R2_MOCK_IMAGE_KEY,
+  feedbackTransitions,
   noScript,
   readArticle,
   responsiveCards,
@@ -82,6 +85,7 @@ async function mockR2ImageBytes(fixtures: R2MockFixtures, entry: R2MediaEntry): 
 type VerifyOptions = BrowserContextOptions & {
   allowedNotFoundPaths?: string[];
   allowedPagefind503?: boolean;
+  allowedFailedUrls?: Set<string>;
 };
 
 async function verify(
@@ -91,7 +95,7 @@ async function verify(
   run: (page: Page) => Promise<void>,
   options: VerifyOptions,
 ) {
-  const { allowedNotFoundPaths = [], allowedPagefind503 = false, ...contextOptions } = options;
+  const { allowedNotFoundPaths = [], allowedPagefind503 = false, allowedFailedUrls, ...contextOptions } = options;
   const allowedNotFound = new Set(allowedNotFoundPaths);
   const context = await browser.newContext({
     baseURL: origin.origin, serviceWorkers: 'block', reducedMotion: 'reduce', ...contextOptions,
@@ -186,12 +190,24 @@ async function verify(
       ) {
         return;
       }
+      if (
+        allowedFailedUrls
+        && allowedFailedUrls.size > 0
+        && (
+          (locPath && allowedFailedUrls.has(locPath))
+          || [...allowedFailedUrls].some(p => text.includes(p))
+        )
+        && /500|Internal Server Error|Loading failed for the <script>|Failed to load resource/i.test(text)
+      ) {
+        return;
+      }
       diagnostics.push(text);
     });
     page.on('response', response => {
       const pathname = new URL(response.url()).pathname;
       if (response.status() === 404 && allowedNotFound.has(pathname)) return;
       if (allowedPagefind503 && response.status() === 503 && pathname === '/pagefind/pagefind.js') return;
+      if (allowedFailedUrls && response.status() === 500 && allowedFailedUrls.has(pathname)) return;
       if (response.status() >= 400) diagnostics.push('HTTP ' + response.status() + ' ' + pathname);
     });
     await run(page);
@@ -223,11 +239,22 @@ async function main() {
         await verify(browser, origin, fixtures, themePreferences, { colorScheme: 'light' });
         await verify(browser, origin, fixtures, reducedMotionAssertions, { colorScheme: 'light' });
         await verify(browser, origin, fixtures, readArticle, mobile);
+        await verify(browser, origin, fixtures, page => codeBlockExperience(page, 'light'), { colorScheme: 'light' });
+        await verify(browser, origin, fixtures, page => codeBlockExperience(page, 'dark'), { colorScheme: 'dark' });
+        const interceptedScriptUrls = new Set<string>();
+        await verify(
+          browser,
+          origin,
+          fixtures,
+          page => codeBlockScriptFailure(page, interceptedScriptUrls),
+          { colorScheme: 'light', allowedFailedUrls: interceptedScriptUrls },
+        );
         await verify(browser, origin, fixtures, responsiveCards, { colorScheme: 'light' });
         await verify(browser, origin, fixtures, shortSections, { viewport: { width: 1280, height: 1820 } });
         await verify(browser, origin, fixtures, async page => {
           await themeViewTransition(page);
           await searchShortcutAndFocusReturn(page);
+          await feedbackTransitions(page);
           await standardMotionArticle(page);
         }, { colorScheme: 'light', reducedMotion: 'no-preference', viewport: { width: 1280, height: 1820 } });
         await verify(browser, origin, fixtures, noScript, { ...mobile, javaScriptEnabled: false });

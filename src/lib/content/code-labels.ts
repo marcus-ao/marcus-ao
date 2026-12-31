@@ -10,6 +10,11 @@ export type CodeBlockLabels = {
   copyFailedAria: string;
   expand: string;
   expandAria: string;
+  expandLines: (count: number) => string;
+  lineCount: (count: number) => string;
+  wrap: string;
+  unwrap: string;
+  wrapAria: string;
 };
 
 export function getCodeBlockLabels(locale = 'en'): CodeBlockLabels {
@@ -26,6 +31,11 @@ export function getCodeBlockLabels(locale = 'en'): CodeBlockLabels {
       copyFailedAria: '代码复制失败',
       expand: '展开代码',
       expandAria: '展开代码块',
+      expandLines: count => `展开全部 ${count} 行`,
+      lineCount: count => `${count} 行`,
+      wrap: '换行',
+      unwrap: '不换行',
+      wrapAria: '切换自动换行',
     };
   }
 
@@ -41,5 +51,10 @@ export function getCodeBlockLabels(locale = 'en'): CodeBlockLabels {
     copyFailedAria: 'Copy failed',
     expand: 'Expand code',
     expandAria: 'Expand code block',
+    expandLines: count => `Expand all ${count} lines`,
+    lineCount: count => (count === 1 ? '1 line' : `${count} lines`),
+    wrap: 'Wrap',
+    unwrap: 'No wrap',
+    wrapAria: 'Toggle word wrap',
   };
 }

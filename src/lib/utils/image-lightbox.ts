@@ -1,4 +1,5 @@
 import { copyImage, copyLink } from './clipboard';
+import { applyFeedbackState } from './feedback-state';
 import { fitView, gesture, initialView, zoomAt, type Point } from './image-view';
 import { activateModal, hasOpenModal } from './modal-controller';
 
@@ -116,7 +117,10 @@ function openViewer(trigger: HTMLAnchorElement, original: HTMLImageElement, loca
   function clearFeedback() {
     window.clearTimeout(resetTimer);
     resetTimer = 0;
-    for (const button of [imageButton, linkButton]) button.classList.remove('is-success', 'is-failed');
+    for (const button of [imageButton, linkButton]) {
+      button.classList.remove('is-success', 'is-failed');
+      applyFeedbackState(button, 'idle', 'ghost');
+    }
   }
   async function copy(kind: 'image' | 'link') {
     if (pending || (kind === 'image' && (!loaded || unavailable))) return;
@@ -129,9 +133,11 @@ function openViewer(trigger: HTMLAnchorElement, original: HTMLImageElement, loca
     if (disposed) return;
     pending = false;
     button.removeAttribute('aria-busy');
-    button.classList.add(result === 'failed' ? 'is-failed' : 'is-success');
+    const failed = result === 'failed';
+    button.classList.add(failed ? 'is-failed' : 'is-success');
+    applyFeedbackState(button, failed ? 'failed' : 'success', 'ghost');
     status.textContent = result === 'image' ? text.copied : result === 'link' ? text.linked : text.failed;
-    resetTimer = window.setTimeout(() => { clearFeedback(); apply(view); }, 2200);
+    resetTimer = window.setTimeout(() => { clearFeedback(); apply(view); }, 2000);
   }
 
   async function downloadCrossOrigin() {
@@ -163,6 +169,8 @@ function openViewer(trigger: HTMLAnchorElement, original: HTMLImageElement, loca
   control('reset', () => apply(initialView));
   const imageButton = control('image', () => void copy('image'));
   const linkButton = control('link', () => void copy('link'));
+  applyFeedbackState(imageButton, 'idle', 'ghost');
+  applyFeedbackState(linkButton, 'idle', 'ghost');
   control('open');
   if (isCrossOrigin) control('download', () => void downloadCrossOrigin());
   else control('download');

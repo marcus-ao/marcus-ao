@@ -51,7 +51,7 @@ test('只改头部行数时，缓存中的警告和附件位置仍然指向当�
   t.after(() => rm(root, { recursive: true, force: true }));
   function sources(extra: string[]) {
     const header = ['---', 'status: published', 'title: Test', 'date: 2025-01-01', ...extra, '---'];
-    return ['~~~csv\nx,y\n~~~', '![图片](a.webp)'].map((body, i) =>
+    return ['~~~unknownlang\nx,y\n~~~', '![图片](a.webp)'].map((body, i) =>
       parseSource('blog/test-' + i + '.md', [...header, body].join('\n'))!);
   }
   const [oldFirst, oldSecond] = sources([]);

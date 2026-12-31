@@ -5,13 +5,13 @@ import test from 'node:test';
 import { buildFontSplitArgs, CN_FONT_SPLIT_VERSION, postProcessFontSplitCss } from '../../scripts/media/split-fonts';
 import { LATIN_ASCII, verifyFont, verifyFonts } from '../../scripts/media/verify-fonts';
 
-test('manifests/font-sources.json 登记的拉丁字体与四份 OFL 许可与 public/fonts 字节逐一匹配', async () => {
+test('manifests/font-sources.json 登记的拉丁字体与五份 OFL 许可与 public/fonts 字节逐一匹配', async () => {
   const sources = JSON.parse(await readFile('manifests/font-sources.json', 'utf8')) as {
     latin: Record<string, { sha256: string }>;
     licenses: Record<string, { sha256: string }>;
   };
-  assert.equal(Object.keys(sources.latin).length, 6);
-  assert.equal(Object.keys(sources.licenses).length, 4);
+  assert.equal(Object.keys(sources.latin).length, 8);
+  assert.equal(Object.keys(sources.licenses).length, 5);
   for (const [file, entry] of Object.entries({ ...sources.licenses, ...sources.latin })) {
     const actual = createHash('sha256').update(await readFile('public/fonts/' + file)).digest('hex');
     assert.equal(actual, entry.sha256, file);

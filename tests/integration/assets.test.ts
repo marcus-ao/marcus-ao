@@ -44,7 +44,7 @@ test('分离的清单、正文、搜索、标签、审批资源与期望公开�
   const id = manifest.bodies['blog/笔记/入门 一'];
   const { contentHtml } = JSON.parse(await text('build/content/bodies/' + id + '.json'));
   assert.ok(contentHtml.includes('href="' + expectedDownloads[0] + '"'));
-  assert.ok(contentHtml.includes('**"name"**'));
+  assert.ok(contentHtml.replace(/<[^>]+>/g, '').includes('**"name"**'));
   assert.equal(await text('build/content/downloads/' + data), publicationSources[data]);
   assert.deepEqual(await readFile(at('public/content/blog/shared/cover.webp')), publicationSources['blog/shared/cover.webp']);
   const again = await build();

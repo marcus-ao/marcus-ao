@@ -14,7 +14,8 @@ const render = (body: string) => compile(example(body), [], resolve);
 
 function prose(node: DefaultTreeAdapterMap['node']): string {
   if ('tagName' in node && (node.tagName === 'pre' || node.attrs.some(attr =>
-    attr.name === 'class' && ['window-controls', 'code-block-expand-button'].includes(attr.value)))) return '';
+    attr.name === 'data-code-chrome'
+    || (attr.name === 'class' && ['code-block-header', 'code-block-footer', 'code-block-expand-button'].includes(attr.value))))) return '';
   if ('value' in node) return node.value;
   return 'childNodes' in node ? node.childNodes.map(prose).join('') : '';
 }
@@ -143,7 +144,7 @@ test('拒绝清洗后没有可读内容的文章，同时接受纯图、纯代�
 });
 
 test('缺少语法高亮只提示位置并保留字面值，同篇中的无效数学仍须失败', async () => {
-  const input = ['```csv', 'name,value', 'a,"<b> & c"', '```'].join('\n');
+  const input = ['```unknownlang', 'name,value', 'a,"<b> & c"', '```'].join('\n');
   const { warnings, contentHtml } = await render(input);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0] ?? '', /share\/note.md:\d+ \[code\]/);

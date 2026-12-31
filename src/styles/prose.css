@@ -1,28 +1,28 @@
 @reference "./globals.css";
 
 .article-content {
-  --code-bg: #f8f9fa;
-  --code-text: #24292e;
-  --code-border: rgba(0, 0, 0, 0.1);
-  --code-control-bg: #e9ecef;
-  --code-title-bar-bg: #e9ecef;
-  --code-dot-close: #ff5f56;
-  --code-dot-minimize: #ffbd2e;
-  --code-dot-maximize: #27c93f;
-  --inline-code-bg: rgba(175, 184, 193, 0.2);
-  --code-scrollbar-track: rgba(0, 0, 0, 0.05);
-  --code-scrollbar-thumb: rgba(0, 0, 0, 0.15);
-  --code-scrollbar-thumb-hover: rgba(80, 80, 80, 0.45);
+  --code-bg: #f8f8fa;
+  --code-header-bg: #f8f8fa;
+  --code-text: #1c1e26;
+  --code-border: rgba(24, 24, 40, 0.075);
+  --code-border-subtle: rgba(24, 24, 40, 0.045);
+  --code-muted: #5a6270;
+  --code-line-number: #68707e;
+  --code-line-number-strong: #606876;
+  --code-line-hover: rgba(109, 74, 255, 0.045);
+  --code-line-hl-bg: rgba(109, 74, 255, 0.085);
+  --code-diff-add-bg: rgba(20, 108, 67, 0.09);
+  --code-diff-add-accent: #146c43;
+  --code-diff-del-bg: rgba(185, 28, 28, 0.085);
+  --code-diff-del-accent: #b91c1c;
+  --code-control-hover-bg: rgba(24, 24, 40, 0.06);
+  --code-control-active-bg: rgba(109, 74, 255, 0.11);
+  --inline-code-bg: rgba(109, 74, 255, 0.065);
+  --inline-code-border: rgba(109, 74, 255, 0.13);
+  --code-scrollbar-track: transparent;
+  --code-scrollbar-thumb: rgba(28, 30, 38, 0.16);
+  --code-scrollbar-thumb-hover: rgba(28, 30, 38, 0.34);
   --control-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.12);
-  --syntax-keyword: #8250df;
-  --syntax-string: #0a7f45;
-  --syntax-number: #0550ae;
-  --syntax-comment: #626c76;
-  --syntax-function: #953800;
-  --syntax-operator: #0550ae;
-  --syntax-variable: #24292f;
-  --syntax-deleted: #cf222e;
-  --syntax-inserted: #116329;
   --callout-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   --callout-warning-border: #f59e0b;
   --callout-warning-bg: #fffbeb;
@@ -36,25 +36,28 @@
 }
 
 [data-theme='dark'] .article-content {
-  --code-bg: #282c34;
-  --code-text: #abb2bf;
-  --code-border: rgba(255, 255, 255, 0.1);
-  --code-control-bg: #3e4451;
-  --code-title-bar-bg: #21252b;
-  --inline-code-bg: rgba(110, 118, 129, 0.3);
-  --code-scrollbar-track: rgba(0, 0, 0, 0.3);
-  --code-scrollbar-thumb: rgba(255, 255, 255, 0.15);
-  --code-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+  --code-bg: #17171c;
+  --code-header-bg: #17171c;
+  --code-text: #e6e6ee;
+  --code-border: rgba(255, 255, 255, 0.08);
+  --code-border-subtle: rgba(255, 255, 255, 0.055);
+  --code-muted: #9a9fb2;
+  --code-line-number: #858c9e;
+  --code-line-number-strong: #8d94a6;
+  --code-line-hover: rgba(167, 139, 250, 0.07);
+  --code-line-hl-bg: rgba(167, 139, 250, 0.13);
+  --code-diff-add-bg: rgba(110, 231, 183, 0.11);
+  --code-diff-add-accent: #6ee7b7;
+  --code-diff-del-bg: rgba(253, 164, 175, 0.11);
+  --code-diff-del-accent: #fda4af;
+  --code-control-hover-bg: rgba(255, 255, 255, 0.08);
+  --code-control-active-bg: rgba(167, 139, 250, 0.18);
+  --inline-code-bg: rgba(167, 139, 250, 0.12);
+  --inline-code-border: rgba(167, 139, 250, 0.2);
+  --code-scrollbar-track: transparent;
+  --code-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --code-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
   --control-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.32);
-  --syntax-keyword: #ff8b83;
-  --syntax-string: #a5d6ff;
-  --syntax-number: #79c0ff;
-  --syntax-comment: #a3afba;
-  --syntax-function: #d2a8ff;
-  --syntax-operator: #79c0ff;
-  --syntax-variable: #ffa657;
-  --syntax-deleted: #ffa198;
-  --syntax-inserted: #7ee787;
   --callout-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   --callout-warning-border: #f59e0b;
   --callout-warning-bg: #4a2c0d;
@@ -522,6 +525,21 @@
   transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard);
 }
 
+.image-lightbox-btn[data-feedback-surface] {
+  transition:
+    background-color var(--feedback-color-duration) var(--ease-standard),
+    border-color var(--feedback-color-duration) var(--ease-standard),
+    color var(--feedback-color-duration) var(--ease-standard),
+    transform var(--feedback-press-duration) var(--ease-standard),
+    box-shadow 0.2s var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image-lightbox-btn[data-feedback-surface]:active:not(:disabled) {
+    transform: scale(var(--feedback-press-scale));
+  }
+}
+
 .image-lightbox-btn svg {
   width: 1.08rem;
   height: 1.08rem;
@@ -529,25 +547,40 @@
 
 .image-lightbox-btn:hover,
 .image-lightbox-btn:focus-visible {
-  color: var(--on-primary);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--action-tint-text);
+  background: var(--action-tint-bg);
+  border-color: var(--action-tint-border);
   @media (prefers-reduced-motion: no-preference) {
     transform: translateY(-1px);
   }
-  box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 28%, transparent);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
-.image-lightbox-btn.is-success {
-  color: var(--status-text);
+.image-lightbox-btn[data-feedback-state="success"],
+.image-lightbox-btn[data-feedback-state="success"]:hover,
+.image-lightbox-btn[data-feedback-state="success"]:focus-visible,
+.image-lightbox-btn.is-success,
+.image-lightbox-btn.is-success:hover {
+  color: var(--success-text);
   background: var(--success-bg);
-  border-color: transparent;
+  border-color: var(--success-border);
+  box-shadow: none;
 }
 
-.image-lightbox-btn.is-failed {
-  color: var(--status-text);
+.image-lightbox-btn[data-feedback-state="failed"],
+.image-lightbox-btn[data-feedback-state="failed"]:hover,
+.image-lightbox-btn[data-feedback-state="failed"]:focus-visible,
+.image-lightbox-btn.is-failed,
+.image-lightbox-btn.is-failed:hover {
+  color: var(--danger-text);
   background: var(--danger-bg);
-  border-color: transparent;
+  border-color: var(--danger-border);
+  box-shadow: none;
+}
+
+.image-lightbox-btn[data-feedback-state="success"] svg,
+.image-lightbox-btn[data-feedback-state="failed"] svg {
+  stroke-width: 2.25;
 }
 
 .image-lightbox-status {
@@ -631,127 +664,275 @@
   background-color: var(--surface);
 }
 
-/* 代码块基础样式 */
+/* 代码块基础样式：精密编辑部双态画布 */
 .markdown-body pre:not(.code-container) {
   overflow: auto;
   margin: 1.75rem 0;
-  padding: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--code-border);
+  border-radius: 12px;
   color: var(--code-text);
   background: var(--code-bg);
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  line-height: 1.72;
+}
+
+.markdown-body .code-block {
+  margin: 1.6rem 0;
+  --code-pad-x: 1.25rem;
+  --code-wrap-cap: 12ch;
+}
+
+.markdown-body .code-block.is-compact {
+  margin: 1.2rem 0;
+  --code-pad-x: 0px;
+}
+
+.markdown-body .code-block.has-line-numbers {
+  --code-pad-x: 3.4rem;
+}
+
+.markdown-body .code-block.has-line-numbers.has-wide-gutter {
+  --code-pad-x: 3.9rem;
+}
+
+.markdown-body .code-block:not(.has-line-numbers):not(.is-compact):has(.is-diff-add, .is-diff-remove) {
+  --code-pad-x: 1.85rem;
 }
 
 .markdown-body .code-window {
   position: relative;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--pre-bg) 92%, white 8%), var(--pre-bg));
-  color: var(--pre-text);
-  border: 1px solid color-mix(in srgb, var(--pre-border) 82%, var(--foreground) 18%);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --window-controls-width: 7rem;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--code-border);
 }
 
-.markdown-body .code-block {
-  margin: 1.75rem 0;
-  --pre-bg: var(--code-bg);
-  --pre-text: var(--code-text);
-  --pre-border: var(--code-border);
-  --copy-btn-bg: var(--code-control-bg);
-  --copy-btn-text: var(--foreground);
-  --lang-badge-text: var(--code-text);
-  --expand-btn-bg: var(--code-control-bg);
-  --expand-btn-text: var(--foreground);
-  --title-bar-bg: var(--code-title-bar-bg);
-  --window-dot-close: var(--code-dot-close);
-  --window-dot-minimize: var(--code-dot-minimize);
-  --window-dot-maximize: var(--code-dot-maximize);
-  --scrollbar-track: var(--code-scrollbar-track);
-  --scrollbar-thumb: var(--code-scrollbar-thumb);
-}
-
-/* 窗口标题栏 */
-.markdown-body .code-block .window-controls {
-  position: relative;
-  height: 46px;
-  background:
-    radial-gradient(circle at 16px 0, color-mix(in srgb, white 14%, transparent), transparent 44px),
-    linear-gradient(180deg, color-mix(in srgb, var(--title-bar-bg) 92%, white 8%), var(--title-bar-bg));
+/* 顶部微栏（标准代码块：与画布同底，弱化分隔线） */
+.markdown-body .code-block .code-block-header {
   display: flex;
   align-items: center;
-  padding: 0 0.95rem;
-  border-bottom: 1px solid var(--pre-border);
-  z-index: 10;
-  overflow: hidden;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 38px;
+  padding: 0 0.55rem 0 0.95rem;
+  background: var(--code-header-bg);
+  border-bottom: 1px solid var(--code-border-subtle);
 }
 
-.markdown-body .code-block .window-controls::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, white 8%, transparent), transparent);
-  opacity: 0.45;
-}
-
-/* 窗口操作按钮 */
-.markdown-body .code-block .window-dots {
+.markdown-body .code-block .code-block-meta {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.markdown-body .code-block .code-lang-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9rem;
+  height: 0.9rem;
   flex: 0 0 auto;
-  position: relative;
-  z-index: 12;
+  color: var(--code-muted);
 }
 
-.markdown-body .code-block .window-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 0;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 14%, transparent);
+.markdown-body .code-block .code-lang-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
-.markdown-body .code-block .window-dot.close {
-  background-color: var(--window-dot-close);
-}
-
-.markdown-body .code-block .window-dot.minimize {
-  background-color: var(--window-dot-minimize);
-}
-
-.markdown-body .code-block .window-dot.maximize {
-  background-color: var(--window-dot-maximize);
-}
-
-/* 语言标识 */
-.markdown-body .code-block .code-block-language {
-  position: absolute;
-  top: 0;
-  left: var(--window-controls-width, 70px);
-  right: var(--window-controls-width, 70px);
-  height: 46px;
-  line-height: 46px;
-  text-align: center;
+.markdown-body .code-block .code-block-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-code);
   font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: color-mix(in srgb, var(--lang-badge-text) 86%, transparent);
-  background: transparent;
-  z-index: 10;
-  pointer-events: none;
+  font-weight: 550;
+  color: var(--foreground);
 }
 
-/* 代码容器 */
+.markdown-body .code-block .code-block-language {
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  color: var(--code-muted);
+  white-space: nowrap;
+}
+
+.markdown-body .code-block .code-block-language.is-pill {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  background: var(--code-control-hover-bg);
+  color: var(--code-muted);
+}
+
+/* 紧凑短命令条：代码滚动区与操作区分列布局，永不覆盖正文 */
+.markdown-body .code-block.is-compact .code-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.markdown-body .code-block.is-compact .code-body {
+  min-width: 0;
+}
+
+.markdown-body .code-block.is-compact .code-block-header.is-compact-bar {
+  position: static;
+  min-height: 0;
+  padding: 0.35rem 0.5rem 0.35rem 0.65rem;
+  border-bottom: 0;
+  border-left: 1px solid var(--code-border-subtle);
+  gap: 0.45rem;
+  align-items: center;
+  background: var(--code-header-bg);
+}
+
+.markdown-body .code-block.is-compact .code-block-header.is-compact-bar .code-block-language {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 操作按钮区 */
+.markdown-body .code-block .code-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.markdown-body .code-block .code-block-wrap-button,
+.markdown-body .code-block .code-block-copy-button {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--code-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.markdown-body .code-block .code-block-wrap-button {
+  transition: background-color 0.18s var(--ease-standard), border-color 0.18s var(--ease-standard), color 0.18s var(--ease-standard);
+}
+
+.markdown-body .code-block .code-block-copy-button {
+  transition:
+    background-color var(--feedback-color-duration) var(--ease-standard),
+    border-color var(--feedback-color-duration) var(--ease-standard),
+    color var(--feedback-color-duration) var(--ease-standard),
+    transform var(--feedback-press-duration) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .markdown-body .code-block .code-block-copy-button:active:not(:disabled) {
+    transform: scale(var(--feedback-press-scale));
+  }
+}
+
+.markdown-body .code-block .code-block-wrap-button:hover,
+.markdown-body .code-block .code-block-copy-button:hover {
+  background: var(--code-control-hover-bg);
+  color: var(--foreground);
+}
+
+.markdown-body .code-block .code-block-wrap-button[aria-pressed="true"] {
+  background: var(--code-control-active-bg);
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+  color: var(--primary-hover);
+}
+
+.markdown-body .code-block .code-block-wrap-button:focus-visible,
+.markdown-body .code-block .code-block-copy-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  color: var(--foreground);
+}
+
+/* 复制反馈配色与 FeedbackButton 组件及图片灯箱保持统一方案三柔雾语义变量 */
+.markdown-body .code-block .code-block-copy-button[data-feedback-state="success"],
+.markdown-body .code-block .code-block-copy-button[data-feedback-state="success"]:hover,
+.markdown-body .code-block .code-block-copy-button.is-copied,
+.markdown-body .code-block .code-block-copy-button.is-copied:hover {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.markdown-body .code-block .code-block-copy-button[data-feedback-state="failed"],
+.markdown-body .code-block .code-block-copy-button[data-feedback-state="failed"]:hover,
+.markdown-body .code-block .code-block-copy-button.is-failed,
+.markdown-body .code-block .code-block-copy-button.is-failed:hover {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.markdown-body .code-block .code-block-wrap-button .cb-icon,
+.markdown-body .code-block .code-block-copy-button .cb-icon,
+.markdown-body .code-block-expand-button .cb-icon {
+  display: inline-flex;
+  width: 0.9rem;
+  height: 0.9rem;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.markdown-body .code-block .code-block-copy-button .feedback-icon-stack {
+  width: 100%;
+  height: 100%;
+}
+
+.markdown-body .code-block .code-block-wrap-button svg,
+.markdown-body .code-block .code-block-copy-button svg,
+.markdown-body .code-block-expand-button svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 代码视图区与行排版 */
+.markdown-body .code-block .code-body {
+  position: relative;
+}
+
+/* 横向尚有剩余内容时右侧渐隐提示，滑到末尾自动移除 */
+.markdown-body .code-block .code-body[data-overflow-right="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 28px;
+  background: linear-gradient(90deg, transparent, var(--code-bg));
+  pointer-events: none;
+  z-index: 2;
+}
+
 .markdown-body .code-block .code-container {
   margin: 0;
-  padding: 16px 1.25rem 1.25rem;
+  padding: 0.9rem 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  overflow-anchor: none;
   font-family: var(--font-code);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   line-height: 1.72;
-  scrollbar-gutter: stable;
+  font-feature-settings: "calt" 1, "liga" 1;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-scrollbar-thumb) transparent;
 }
 
 .markdown-body .code-block .code-container:focus-visible {
@@ -759,133 +940,236 @@
   outline-offset: -4px;
 }
 
-.markdown-body .code-block .code-block-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-left: auto;
+.markdown-body .code-block.is-compact .code-container {
+  padding: 0.78rem 1rem;
+}
+
+/* 无 span 包裹的纯文本短块保留常规内边距；有 code-line 行节点时由行自身承接左右内边距以实现通栏高亮 */
+.markdown-body .code-block:not(.is-compact) .code-container > code:not(:has(> .code-line)) {
+  padding: 0 var(--code-pad-x);
+}
+
+.markdown-body .code-block pre code {
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  background: transparent;
+  display: block;
+  min-width: 100%;
+  width: max-content;
+  counter-reset: code-line;
+}
+
+.markdown-body .code-block.is-compact pre code {
+  width: max-content;
+  min-width: 100%;
+}
+
+.markdown-body .code-block.is-wrapped pre code {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .code-block .code-line {
   position: relative;
-  z-index: 12;
+  display: inline-block;
+  min-width: 100%;
+  min-height: 1.72em;
+  vertical-align: top;
+  box-sizing: border-box;
+  padding: 0 1.25rem 0 var(--code-pad-x);
+  transition: background-color 0.12s ease;
 }
 
-/* 复制按钮样式 */
-.markdown-body .code-block .code-block-copy-button {
-  position: relative;
-  min-width: 4.35rem;
-  height: 30px;
-  padding: 0 0.8rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.42rem;
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 650;
-  line-height: 1;
-  color: var(--copy-btn-text);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--copy-btn-bg) 88%, white 12%), var(--copy-btn-bg));
-  border: 1px solid color-mix(in srgb, var(--pre-border) 72%, transparent);
-  border-radius: 999px;
-  cursor: pointer;
-  text-align: center;
-  white-space: nowrap;
-  transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard), color 0.2s var(--ease-standard), opacity 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
-  z-index: 11;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+.markdown-body .code-block.is-compact .code-line {
+  padding: 0;
 }
 
-.markdown-body .code-block .code-block-copy-button .cb-icon,
-.markdown-body .code-block-expand-button .cb-icon {
-  display: inline-flex;
-  width: 1rem;
-  height: 1rem;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
+/* 软换行悬挂缩进：保留原始前导缩进，续行从原缩进再向右约 2ch 开始（深层嵌套设上限） */
+.markdown-body .code-block.is-wrapped:not(.is-compact) .code-line {
+  width: 100%;
+  --code-wrap-indent: min(calc(var(--code-indent, 0) * 1ch + 2ch), var(--code-wrap-cap));
+  padding-left: calc(var(--code-pad-x) + var(--code-wrap-indent));
+  text-indent: calc(-1 * var(--code-wrap-indent));
 }
 
-.markdown-body .code-block .code-block-copy-button svg,
-.markdown-body .code-block-expand-button svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.markdown-body .code-block .code-block-copy-button:hover {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: var(--primary);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-1px);
+@media (hover: hover) {
+  .markdown-body .code-block:not(.is-compact) .code-line:not(.is-highlighted):not(.is-focused):not(.is-diff-add):not(.is-diff-remove):hover {
+    background-color: var(--code-line-hover);
   }
-  box-shadow: var(--control-shadow);
+
+  .markdown-body .code-block.has-line-numbers:not(.is-compact) .code-line:hover::before {
+    color: var(--code-line-number-strong);
+  }
 }
 
-.markdown-body .code-block .code-block-copy-button:focus-visible {
-  border-color: var(--primary);
+/* 纯 CSS 计数器行号：零 DOM 文本污染、拖选代码不误选，对比度满足正文定位要求 */
+.markdown-body .code-block.has-line-numbers .code-line {
+  counter-increment: code-line;
 }
 
-.markdown-body .code-block .code-block-copy-button.is-copied {
-  background: var(--success-bg);
-  color: var(--status-text);
-  border-color: transparent;
+.markdown-body .code-block.has-line-numbers .code-line::before {
+  content: counter(code-line);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.35rem;
+  padding-right: 0.5rem;
+  text-align: right;
+  text-indent: 0;
+  font-size: 0.75rem;
+  line-height: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--code-line-number);
+  user-select: none;
+  pointer-events: none;
 }
 
-.markdown-body .code-block .code-block-copy-button.is-failed {
-  background: var(--danger-bg);
-  color: var(--status-text);
-  border-color: transparent;
+.markdown-body .code-block.has-line-numbers.has-wide-gutter .code-line::before {
+  width: 2.85rem;
 }
 
-/* 无脚本时显示完整代码。加载中先预留空间，脚本失败仍可聚焦并滚动读完。 */
+/* 高亮、聚焦与 Diff 行的合成底色略深/浅，局部增强行号色以确保全状态 >= 4.5:1。 */
+.markdown-body .code-block.has-line-numbers .code-line:is(.is-highlighted, .is-focused, .is-diff-add, .is-diff-remove)::before {
+  color: var(--code-line-number-strong);
+}
+
+/* 重点行高亮、聚焦行与 Diff 增删（非颜色加减符号 + 辅助技术 role 语义） */
+.markdown-body .code-block .code-line.is-highlighted,
+.markdown-body .code-block .code-line.is-focused {
+  background-color: var(--code-line-hl-bg);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.markdown-body .code-block .code-line.is-diff-add {
+  background-color: var(--code-diff-add-bg);
+  box-shadow: inset 3px 0 0 var(--code-diff-add-accent);
+}
+
+.markdown-body .code-block .code-line.is-diff-remove {
+  background-color: var(--code-diff-del-bg);
+  box-shadow: inset 3px 0 0 var(--code-diff-del-accent);
+}
+
+.markdown-body .code-block .code-line.is-diff-add::after,
+.markdown-body .code-block .code-line.is-diff-remove::after {
+  position: absolute;
+  left: calc(var(--code-pad-x) - 1rem);
+  top: 0;
+  width: 0.85rem;
+  text-align: center;
+  text-indent: 0;
+  font-weight: 700;
+  line-height: inherit;
+  user-select: none;
+  pointer-events: none;
+}
+
+.markdown-body .code-block .code-line.is-diff-add::after {
+  content: "+";
+  color: var(--code-diff-add-accent);
+}
+
+.markdown-body .code-block .code-line.is-diff-remove::after {
+  content: "−";
+  color: var(--code-diff-del-accent);
+}
+
+@media (forced-colors: active) {
+  .markdown-body .code-block .code-line.is-highlighted,
+  .markdown-body .code-block .code-line.is-focused,
+  .markdown-body .code-block .code-line.is-diff-add,
+  .markdown-body .code-block .code-line.is-diff-remove {
+    border-left: 3px solid Highlight;
+  }
+}
+
+/* Shiki 双主题 CSS 变量语法着色 */
+.markdown-body pre code.shiki span[style*='--shiki-light'] {
+  color: var(--shiki-light);
+}
+
+[data-theme='dark'] .markdown-body pre code.shiki span[style*='--shiki-dark'] {
+  color: var(--shiki-dark);
+}
+
+.markdown-body pre code.shiki span[style*='--shiki-light-font-style'] {
+  font-style: var(--shiki-light-font-style);
+}
+
+[data-theme='dark'] .markdown-body pre code.shiki span[style*='--shiki-dark-font-style'] {
+  font-style: var(--shiki-dark-font-style);
+}
+
+.markdown-body pre code.shiki span[style*='--shiki-light-font-weight'] {
+  font-weight: var(--shiki-light-font-weight);
+}
+
+[data-theme='dark'] .markdown-body pre code.shiki span[style*='--shiki-dark-font-weight'] {
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+/* 仅在增强交互就绪（.is-ready）后启用裁切与操作栏；禁用脚本或脚本加载失败时完整展示正文且不留空栏 */
 .markdown-body .code-block button:disabled {
   visibility: hidden;
 }
 
-.markdown-body .code-block-expand-button {
+.markdown-body .code-block:not(.is-ready) .code-block-actions {
   display: none;
 }
 
-.markdown-body .is-ready.is-long:not(.is-expanded) .code-container {
-  max-height: 274px;
+.markdown-body .code-block.is-compact:not(.is-ready) .code-block-header.is-compact-bar:not(:has(.code-block-language)) {
+  display: none;
 }
 
-.markdown-body .is-ready .code-block-expand-button {
-  display: flex;
+.markdown-body .code-block-footer {
+  display: none;
+  border-top: 1px solid var(--code-border-subtle);
+  background: var(--code-header-bg);
 }
 
-@media (scripting: enabled) {
-  .markdown-body .is-long:not(.is-expanded) .code-container {
-    max-height: 274px;
-  }
-
-  .markdown-body .code-block-expand-button {
-    display: flex;
-  }
+.markdown-body .code-block.is-ready.is-collapsible .code-block-footer {
+  display: block;
 }
 
-/* 展开/折叠按钮 */
+.markdown-body .code-block.is-ready.is-collapsible:not(.is-expanded) .code-container {
+  max-height: calc(16 * 1.72em + 1.8rem);
+  overflow-y: hidden;
+}
+
+.markdown-body .code-block.is-ready.is-collapsible:not(.is-expanded) .code-body::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 56px;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--code-bg) 78%, transparent) 58%, var(--code-bg) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
 .markdown-body .code-block-expand-button {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  width: fit-content;
-  margin: 0.9rem auto 1.2rem;
-  padding: 0.58rem 1.12rem;
-  font-size: 0.875rem;
-  font-weight: 650;
-  color: var(--expand-btn-text);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--expand-btn-bg) 90%, white 10%), var(--expand-btn-bg));
-  border: 1px solid color-mix(in srgb, var(--border) 82%, var(--foreground) 18%);
-  border-radius: 999px;
+  gap: 0.42rem;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0 1rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--foreground);
+  background: var(--code-header-bg);
+  border: 0;
+  border-radius: 0;
   cursor: pointer;
-  transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard), color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
-  box-shadow: var(--control-shadow);
+  transition: background-color 0.18s var(--ease-standard), color 0.18s var(--ease-standard);
 }
 
 .markdown-body .code-block-expand-button .cb-icon {
-  transition: transform 0.2s var(--ease-standard);
+  transition: transform 0.22s var(--ease-standard);
 }
 
 .markdown-body .code-block-expand-button[aria-expanded="true"] .cb-icon {
@@ -893,37 +1177,30 @@
 }
 
 .markdown-body .code-block-expand-button:hover {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: var(--primary);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-2px);
-  }
-  box-shadow: var(--control-shadow-hover);
+  background: color-mix(in srgb, var(--primary) 5%, var(--code-header-bg));
+  color: var(--primary-hover);
 }
 
 .markdown-body .code-block-expand-button:focus-visible {
-  border-color: var(--primary);
-  box-shadow: var(--control-shadow-hover);
+  outline: 2px solid var(--primary);
+  outline-offset: -3px;
+  color: var(--primary-hover);
 }
 
-/* 滚动条样式 */
+/* 极细自适应滚动条 */
 .markdown-body .code-block .code-container::-webkit-scrollbar {
-  height: 10px; /* 水平滚动条的高度 */
-  width: 10px;  /* 垂直滚动条的宽度 */
+  height: 7px;
+  width: 7px;
 }
 
-/* 滚动条轨道 (Track) - 默认样式 */
 .markdown-body .code-block .code-container::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-  border-radius: 8px;
+  background: var(--code-scrollbar-track);
 }
 
-/* 滚动条滑块 (Thumb) */
 .markdown-body .code-block .code-container::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 8px;
-  border: 2px solid transparent;
+  background: var(--code-scrollbar-thumb);
+  border-radius: 999px;
+  border: 1.5px solid transparent;
   background-clip: padding-box;
 }
 
@@ -931,13 +1208,36 @@
   background: var(--code-scrollbar-thumb-hover);
 }
 
+/* 触屏热区：保持图标小巧同时扩大点击热区至 36px 且相邻不重叠 */
+@media (pointer: coarse) {
+  .markdown-body .code-block .code-block-header {
+    min-height: 44px;
+  }
+
+  .markdown-body .code-block .code-block-actions {
+    gap: 0.35rem;
+  }
+
+  .markdown-body .code-block .code-block-wrap-button,
+  .markdown-body .code-block .code-block-copy-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .markdown-body .code-block .code-block-expand-button {
+    height: 42px;
+  }
+}
+
 /* 行内代码 */
 .markdown-body :not(pre) > code {
-  padding: 0.2em 0.4em;
-  margin: 0;
-  font-size: 0.9em;
+  padding: 0.14em 0.42em;
+  margin: 0 0.06em;
+  font-size: 0.86em;
   background-color: var(--inline-code-bg);
-  border-radius: 4px;
+  border: 1px solid var(--inline-code-border);
+  border-radius: 6px;
   font-family: var(--font-code);
 }
 
@@ -952,100 +1252,6 @@
   font-family: var(--font-code);
   font-size: 0.85em;
   line-height: 1.4;
-}
-
-/* 代码高亮增强 */
-.markdown-body pre code {
-  font-family: inherit;
-  font-size: inherit;
-  padding: 0;
-  background: transparent;
-  display: block;
-}
-
-.markdown-body pre code.hljs {
-  color: inherit;
-  background: transparent;
-}
-
-.markdown-body pre code .hljs-comment,
-.markdown-body pre code .hljs-quote {
-  color: var(--syntax-comment);
-  font-style: italic;
-}
-
-.markdown-body pre code .hljs-keyword,
-.markdown-body pre code .hljs-selector-tag,
-.markdown-body pre code .hljs-doctag,
-.markdown-body pre code .hljs-literal,
-.markdown-body pre code .hljs-section,
-.markdown-body pre code .hljs-link {
-  color: var(--syntax-keyword);
-}
-
-.markdown-body pre code .hljs-string,
-.markdown-body pre code .hljs-regexp,
-.markdown-body pre code .hljs-template-variable,
-.markdown-body pre code .hljs-symbol,
-.markdown-body pre code .hljs-bullet {
-  color: var(--syntax-string);
-}
-
-.markdown-body pre code .hljs-number,
-.markdown-body pre code .hljs-built_in,
-.markdown-body pre code .hljs-builtin-name,
-.markdown-body pre code .hljs-formula,
-.markdown-body pre code .hljs-params {
-  color: var(--syntax-number);
-}
-
-.markdown-body pre code .hljs-operator {
-  color: var(--syntax-operator);
-}
-
-.markdown-body pre code .hljs-title,
-.markdown-body pre code .hljs-title.function_,
-.markdown-body pre code .hljs-function,
-.markdown-body pre code .hljs-type,
-.markdown-body pre code .hljs-class,
-.markdown-body pre code .hljs-tag,
-.markdown-body pre code .hljs-name,
-.markdown-body pre code .hljs-selector-id,
-.markdown-body pre code .hljs-selector-class,
-.markdown-body pre code .hljs-selector-attr,
-.markdown-body pre code .hljs-selector-pseudo,
-.markdown-body pre code .hljs-attribute {
-  color: var(--syntax-function);
-}
-
-.markdown-body pre code .hljs-variable,
-.markdown-body pre code .hljs-template-tag,
-.markdown-body pre code .hljs-meta,
-.markdown-body pre code .hljs-meta .hljs-keyword,
-.markdown-body pre code .hljs-meta .hljs-string,
-.markdown-body pre code .hljs-property,
-.markdown-body pre code .hljs-attr {
-  color: var(--syntax-variable);
-}
-
-.markdown-body pre code .hljs-subst {
-  color: inherit;
-}
-
-.markdown-body pre code .hljs-deletion {
-  color: var(--syntax-deleted);
-}
-
-.markdown-body pre code .hljs-addition {
-  color: var(--syntax-inserted);
-}
-
-.markdown-body pre code .hljs-emphasis {
-  font-style: italic;
-}
-
-.markdown-body pre code .hljs-strong {
-  font-weight: 700;
 }
 
 /* Callouts (提示块) */
@@ -1424,24 +1630,95 @@
   background: var(--surface);
 }
 
+@variant compact {
+  .markdown-body .code-block .code-block-header {
+    min-height: 44px;
+  }
+
+  .markdown-body .code-block .code-block-actions {
+    gap: 0.35rem;
+  }
+
+  .markdown-body .code-block .code-block-wrap-button,
+  .markdown-body .code-block .code-block-copy-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .markdown-body .code-block .code-block-expand-button {
+    height: 42px;
+  }
+}
+
 @variant narrow {
-  .markdown-body .code-block .code-block-language {
-    left: 4.2rem;
-    right: 5.7rem;
-    overflow: hidden;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .markdown-body .code-block {
+    --code-pad-x: 0.9rem;
+    --code-wrap-cap: 10ch;
+  }
+
+  .markdown-body .code-block.is-compact {
+    --code-pad-x: 0px;
+  }
+
+  .markdown-body .code-block.has-line-numbers:not(.force-line-numbers) {
+    --code-pad-x: 0.9rem;
+  }
+
+  .markdown-body .code-block.has-line-numbers:not(.force-line-numbers) .code-line::before {
+    display: none;
+  }
+
+  .markdown-body .code-block.force-line-numbers.has-line-numbers {
+    --code-pad-x: 2.85rem;
+  }
+
+  .markdown-body .code-block.force-line-numbers.has-line-numbers .code-line::before {
+    width: 2rem;
+    padding-right: 0.4rem;
+  }
+
+  .markdown-body .code-block.force-line-numbers.has-wide-gutter {
+    --code-pad-x: 3.35rem;
+  }
+
+  .markdown-body .code-block.force-line-numbers.has-wide-gutter .code-line::before {
+    width: 2.5rem;
+  }
+
+  .markdown-body .code-block:not(.force-line-numbers):not(.is-compact):has(.is-diff-add, .is-diff-remove) {
+    --code-pad-x: 1.55rem;
+  }
+
+  .markdown-body .code-block .code-block-header {
+    padding: 0 0.45rem 0 0.75rem;
   }
 
   .markdown-body .code-block .code-container {
-    padding: 14px 14px 16px;
-    font-size: 0.85rem;
+    padding: 0.8rem 0;
   }
 
-  .markdown-body .code-block .code-block-copy-button {
-    min-width: 4rem;
-    height: 28px;
-    padding: 0 0.5rem;
+  .markdown-body .code-block.is-ready.is-collapsible:not(.is-expanded) .code-container {
+    max-height: calc(12 * 1.72em + 1.6rem);
+  }
+
+  .markdown-body .code-block .code-line {
+    padding-right: 0.9rem;
+  }
+
+  .markdown-body .code-block.is-compact .code-container {
+    padding: 0.72rem 0.85rem;
+  }
+
+  .markdown-body .code-block.is-compact .code-block-header.is-compact-bar {
+    padding: 0.25rem 0.35rem 0.25rem 0.45rem;
+  }
+
+  .markdown-body .code-block.is-compact .code-block-header.is-compact-bar .code-block-language {
+    display: none;
+  }
+
+  .markdown-body .code-block.is-compact:not(.is-ready) .code-block-header.is-compact-bar {
+    display: none;
   }
 }

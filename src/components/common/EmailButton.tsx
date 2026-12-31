@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FeedbackButton, toFeedbackState } from '@/components/ui/feedback-button';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { copyText } from '@/lib/utils/clipboard';
-import { cn } from '@/lib/utils/cn';
 import SocialIcon from './SocialIcon';
 
 type EmailButtonProps = {
@@ -36,6 +36,7 @@ const labels = {
 export default function EmailButton({ email, icon, name }: EmailButtonProps) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'pending' | 'text' | 'failed'>('idle');
+  const [hasInteracted, setHasInteracted] = useState(false);
   const dialogId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const copyButtonRef = useRef<HTMLButtonElement>(null);
@@ -58,12 +59,14 @@ export default function EmailButton({ email, icon, name }: EmailButtonProps) {
   function close() {
     requestRef.current += 1;
     setStatus('idle');
+    setHasInteracted(false);
     setOpen(false);
   }
 
   async function copy() {
     if (status === 'pending') return;
     const current = ++requestRef.current;
+    setHasInteracted(true);
     setStatus('pending');
     const result = await copyText(email);
     if (current === requestRef.current) setStatus(result);
@@ -73,6 +76,7 @@ export default function EmailButton({ email, icon, name }: EmailButtonProps) {
   const failed = status === 'failed';
   const pending = status === 'pending';
   const buttonState = pending ? 'pending' : copied ? 'copied' : failed ? 'failed' : 'idle';
+  const feedbackState = toFeedbackState(buttonState);
 
   return (
     <>
@@ -144,18 +148,16 @@ export default function EmailButton({ email, icon, name }: EmailButtonProps) {
           </div>
 
           <DialogFooter className="mt-1">
-            <Button
+            <FeedbackButton
               type="button"
               ref={copyButtonRef}
               data-slot="email-copy-button"
               data-state={buttonState}
-              className={cn(
-                'h-auto flex-1 rounded-[11px] px-4 py-2.5 text-[0.95rem] font-semibold narrow:w-full',
-                copied && 'bg-[var(--success-bg)] text-[var(--status-text)] hover:bg-[var(--success-bg)]',
-                failed && 'bg-[var(--danger-bg)] text-[var(--status-text)] hover:bg-[var(--danger-bg)]',
-              )}
-              aria-disabled={pending}
-              aria-busy={pending}
+              state={feedbackState}
+              surface="tinted"
+              iconPreset="copy"
+              animateLabel={hasInteracted}
+              className="h-auto flex-1 rounded-[11px] px-4 py-2.5 text-[0.95rem] narrow:w-full"
               onClick={copy}
             >
               {pending
@@ -165,7 +167,7 @@ export default function EmailButton({ email, icon, name }: EmailButtonProps) {
                   : failed
                     ? labels.copyFailed
                     : labels.copyEmail}
-            </Button>
+            </FeedbackButton>
             <Button
               type="button"
               variant="outline"

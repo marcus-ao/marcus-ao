@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
@@ -5,9 +6,8 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
-import rehypeSanitize from 'rehype-sanitize';
+import rehypeSanitize, { type Options as SanitizeSchema } from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
-import rehypeHighlight from 'rehype-highlight';
 import rehypeExternalLinks from 'rehype-external-links';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
@@ -15,11 +15,18 @@ import rehypeStringify from 'rehype-stringify';
 import { h } from 'hastscript';
 import { visit } from 'unist-util-visit';
 import type { Root as MarkdownRoot } from 'mdast';
-import type { Root, Element } from 'hast';
+import type { Root, Element, Properties } from 'hast';
 import type { ArticleBody, TocItem } from './model';
 import type { Source } from './source';
 import { expandWiki } from './wiki';
 import { prepareCodeBlocks, wrapCodeBlocks } from './code-blocks';
+import {
+  highlightCodeBlocks,
+  parseFenceMeta,
+  type FenceMeta,
+  type HighlightedBlockMeta,
+  type HighlightWarning,
+} from './code-highlight';
 import { defaultEmbedRegistry, type ResolvedMedia } from './embeds';
 import { alignAnchors, alignFootnotes, extractText, hiddenLabel, schema, structure } from './structure';
 
@@ -49,6 +56,40 @@ function estimate(text: string) {
   const han = text.match(/\p{Script=Han}/gu)?.length ?? 0;
   const words = text.match(/[a-z0-9]+(?:['-][a-z0-9]+)*/gi)?.length ?? 0;
   return Math.max(1, Math.ceil(han / 300 + words / 200));
+}
+
+/** 从原始 Markdown 围栏首行提取未经 CommonMark 解码的元信息，保留引号转义边界。 */
+function extractRawFenceMeta(body: string, startOffset: number | undefined, fallbackMeta: string | null | undefined): string | null {
+  if (typeof startOffset !== 'number' || startOffset < 0 || startOffset >= body.length) {
+    return fallbackMeta ?? null;
+  }
+  const lineEnd = body.indexOf('\n', startOffset);
+  const openingLine = body
+    .slice(startOffset, lineEnd === -1 ? body.length : lineEnd)
+    .replace(/\r$/, '');
+  const match = /^(`{3,}|~{3,})[ \t]*([^\s]*)[ \t]*(.*)$/.exec(openingLine);
+  if (!match) return fallbackMeta ?? null;
+  return match[3] || null;
+}
+
+function prepareFenceMeta(
+  tree: MarkdownRoot,
+  rawBody: string,
+  fenceMetaMap: Map<string, FenceMeta>,
+  tokenPrefix: string,
+) {
+  let seq = 0;
+  visit(tree, 'code', node => {
+    const rawMeta = extractRawFenceMeta(rawBody, node.position?.start.offset, node.meta);
+    if (!rawMeta) return;
+    const meta = parseFenceMeta(rawMeta);
+    if (!meta.title && !meta.highlightLines.length && !meta.lineNumbers) return;
+    const token = tokenPrefix + (++seq);
+    fenceMetaMap.set(token, meta);
+    const data = (node.data ?? {}) as { hProperties?: Properties };
+    const hProperties: Properties = { ...(data.hProperties ?? {}), dataFenceToken: token };
+    node.data = { ...data, hProperties };
+  });
 }
 
 function prepareFootnotes(tree: MarkdownRoot) {
@@ -238,11 +279,27 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
   let text = '';
   let hasWikiLinks = false;
   let untrustedMath = false;
+  let highlightWarnings: HighlightWarning[] = [];
   let references: ReturnType<typeof inspect> = { ids: [], links: [], characters: '', hasMath: false };
+  // 每次编译签发不可预测的随机令牌，仅允许编译器自身生成的 Markdown 围栏携带元信息穿透清洗器。
+  const fenceTokenPrefix = 'fc-' + randomBytes(8).toString('hex') + '-';
+  const fenceMetaMap = new Map<string, FenceMeta>();
+  const highlightedMeta = new WeakMap<Element, HighlightedBlockMeta>();
+  const compileSchema: SanitizeSchema = {
+    ...schema,
+    attributes: {
+      ...schema.attributes,
+      code: [
+        ...(schema.attributes?.code ?? []),
+        ['dataFenceToken', new RegExp('^' + fenceTokenPrefix + '\\d+$')] as [string, RegExp],
+      ],
+    },
+  };
   const rendered = await unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkMath)
+    .use(() => (tree: MarkdownRoot) => prepareFenceMeta(tree, source.body, fenceMetaMap, fenceTokenPrefix))
     .use(() => prepareFootnotes)
     .use(() => (tree: MarkdownRoot) => { hasWikiLinks = expandWiki(tree, source, sources); })
     .use(remarkRehype, {
@@ -253,7 +310,7 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
     })
     .use(() => (tree: Root) => alignFootnotes(tree, source.file))
     .use(rehypeRaw)
-    .use(rehypeSanitize, schema)
+    .use(rehypeSanitize, compileSchema)
     .use(() => (tree: Root) => structure(tree, locale))
     .use(() => async (tree: Root) => resolveTree(tree, resolve, source))
     .use(rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] })
@@ -269,7 +326,9 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
       throwOnError: true,
     })
     .use(() => prepareCodeBlocks)
-    .use(rehypeHighlight, { detect: false })
+    .use(() => async (tree: Root) => {
+      highlightWarnings = await highlightCodeBlocks(tree, fenceMetaMap, highlightedMeta);
+    })
     .use(rehypeAutolinkHeadings, {
       test: node => !hiddenLabel(node),
       behavior: 'append',
@@ -278,19 +337,21 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
     })
     .use(() => (tree: Root) => {
       references = inspect(tree, source.file);
-      wrapCodeBlocks(tree, locale, references.ids);
+      wrapCodeBlocks(tree, locale, references.ids, fenceMetaMap, highlightedMeta);
+      // 兜底清除非围栏节点上任何残余的内部令牌（如未能进入 wrapCodeBlocks 的代码节点）。
+      visit(tree, 'element', node => {
+        if ('dataFenceToken' in node.properties) delete node.properties.dataFenceToken;
+      });
     })
     .use(rehypeStringify)
     .process(source.body);
   // 拦截不信任命令（如 \htmlStyle、\href、\url），避免被 KaTeX 静默渲染为红字发布。
   if (untrustedMath) throw new Error(source.file + ' [math] 公式包含未授权命令');
   // 部分失败会由 KaTeX 生成红色占位字，没有 katex-error 类名。
-  const warnings: string[] = [];
+  const warnings: string[] = highlightWarnings.map(
+    item => source.file + ':' + (source.offset + item.line) + ' [code] 未注册高亮语言，保留代码原文',
+  );
   for (const message of rendered.messages) {
-    if (message.source === 'rehype-highlight' && message.ruleId === 'missing-language') {
-      warnings.push(source.file + ':' + (source.offset + (message.line ?? 1)) + ' [code] 未注册高亮语言，保留代码原文');
-      continue;
-    }
     const kind = message.source === 'rehype-katex' ? 'math' : 'markdown';
     throw new Error(source.file + ':' + (source.offset + (message.line ?? 1)) + ' [' + kind + '] 渲染器报告错误');
   }

@@ -5,6 +5,7 @@ import type { Page } from 'playwright';
 const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const MATH_ARTICLE = '/blog/optimization-learning-methods-in-deep-learning';
 const CODE_ARTICLE = '/blog/docker-pyspider-web-crawlers';
+const LONG_CODE_ARTICLE = '/blog/computational-graphs-backpropagation';
 export const A11Y_NOT_FOUND_PATH = '/nonexistent-a11y-check';
 
 function formatViolations(
@@ -46,7 +47,8 @@ export async function runA11yAudit(page: Page, theme: 'light' | 'dark') {
     { label: '随笔列表 /share', path: '/share' },
     { label: '标签总览 /tags', path: '/tags' },
     { label: '公式长文', path: MATH_ARTICLE, waitFor: '.katex' },
-    { label: '代码长文', path: CODE_ARTICLE, waitFor: '.is-long.is-ready' },
+    { label: '代码教程文', path: CODE_ARTICLE, waitFor: '.code-block.is-ready' },
+    { label: '长代码折叠文', path: LONG_CODE_ARTICLE, waitFor: '.is-long.is-ready' },
   ];
 
   for (const route of staticRoutes) {
