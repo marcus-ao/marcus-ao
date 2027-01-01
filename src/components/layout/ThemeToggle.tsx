@@ -36,7 +36,7 @@ export default function ThemeToggle() {
         }
       }}
       className="size-7 rounded-full p-1 compact:size-11"
-      title="Dark mode"
+      title={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
       aria-label="Dark mode"
       aria-pressed={theme === 'dark'}
     >

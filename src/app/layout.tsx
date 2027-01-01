@@ -1,5 +1,8 @@
 import '@/styles/fonts.css'
 import '@/styles/globals.css'
+import '@/styles/callout.css'
+import '@/styles/content-link.css'
+import '@/styles/image-lightbox.css'
 import { preload } from 'react-dom'
 import publication from '@generated/version.json'
 import { ThemeProvider } from '@/providers/ThemeProvider'

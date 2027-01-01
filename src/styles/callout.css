@@ -1,0 +1,220 @@
+/* 全站通用 Callout 提示块样式（纯平极简细边框，脱离 .markdown-body / .article-content 强依赖，供 React 组件与静态 Markdown 共享） */
+.callout {
+  --callout-bg: color-mix(in srgb, var(--primary) 3.8%, var(--background));
+  --callout-border: color-mix(in srgb, var(--primary) 16%, var(--border));
+  --callout-title-color: var(--primary-hover);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  position: relative;
+  overflow: hidden;
+  padding: 1.15em 1.4em;
+  border: 1px solid var(--callout-border);
+  border-radius: 11px;
+  background-color: var(--callout-bg);
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .callout {
+  --callout-bg: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  --callout-border: color-mix(in srgb, var(--primary) 22%, var(--border));
+  --callout-title-color: var(--primary-hover);
+}
+
+/* 开篇无标题导语：更舒展的纸面留白，无额外标题或装饰线 */
+.callout[data-callout-lead='true'] {
+  padding: 1.25em 1.5em;
+  border-radius: 12px;
+}
+
+.callout-title {
+  position: relative;
+  margin-bottom: 0.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 650;
+  color: var(--callout-title-color);
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+.callout-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1.1em;
+  height: 1.1em;
+  background-color: currentColor;
+  -webkit-mask: var(--callout-icon) center / contain no-repeat;
+  mask: var(--callout-icon) center / contain no-repeat;
+}
+
+.callout-type-name {
+  font-size: 0.88em;
+}
+
+.callout-content {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.callout-content > :first-child {
+  margin-top: 0;
+}
+
+.callout-content > :last-child,
+.callout-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* 原生可折叠 Callout（无脚本同样完全可用） */
+details.callout {
+  padding: 0;
+}
+
+details.callout .callout-title {
+  margin-bottom: 0;
+  padding: 1em 1.4em;
+  cursor: pointer;
+  list-style: none;
+}
+
+details.callout .callout-title::-webkit-details-marker {
+  display: none;
+}
+
+details.callout .callout-title::marker {
+  content: "";
+}
+
+details.callout .callout-title::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: auto;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: rotate(45deg) translateY(-0.12em);
+  transition: transform 0.2s var(--ease-standard);
+}
+
+details.callout[open] .callout-title::after {
+  transform: rotate(225deg) translate(-0.05em, -0.05em);
+}
+
+details.callout .callout-content {
+  padding: 0 1.4em 1.1em;
+}
+
+/* 语义变体与全套既有别名 */
+.callout-note,
+.callout-info,
+.callout-todo {
+  --callout-bg: color-mix(in srgb, var(--primary) 3.8%, var(--background));
+  --callout-border: color-mix(in srgb, var(--primary) 16%, var(--border));
+  --callout-title-color: var(--primary-hover);
+}
+
+[data-theme='dark'] .callout-note,
+[data-theme='dark'] .callout-info,
+[data-theme='dark'] .callout-todo {
+  --callout-bg: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  --callout-border: color-mix(in srgb, var(--primary) 22%, var(--border));
+  --callout-title-color: var(--primary-hover);
+}
+
+.callout-warning,
+.callout-caution,
+.callout-attention,
+.callout-question,
+.callout-help,
+.callout-faq {
+  --callout-bg: #fdfaf2;
+  --callout-border: #ead9ae;
+  --callout-title-color: #9a4b06;
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.6 3.5 2.3 18a1.6 1.6 0 0 0 1.4 2.4h16.6A1.6 1.6 0 0 0 21.7 18L13.4 3.5a1.6 1.6 0 0 0-2.8 0z'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] .callout-warning,
+[data-theme='dark'] .callout-caution,
+[data-theme='dark'] .callout-attention,
+[data-theme='dark'] .callout-question,
+[data-theme='dark'] .callout-help,
+[data-theme='dark'] .callout-faq {
+  --callout-bg: #241f15;
+  --callout-border: #493b21;
+  --callout-title-color: #fcd34d;
+}
+
+.callout-tip,
+.callout-success,
+.callout-check,
+.callout-done {
+  --callout-bg: #f3faf6;
+  --callout-border: #c4e3d2;
+  --callout-title-color: #06684b;
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 11.1V12a10 10 0 1 1-5.9-9.1'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] .callout-tip,
+[data-theme='dark'] .callout-success,
+[data-theme='dark'] .callout-check,
+[data-theme='dark'] .callout-done {
+  --callout-bg: #15241e;
+  --callout-border: #254638;
+  --callout-title-color: #6ee7b7;
+}
+
+.callout-important,
+.callout-danger,
+.callout-error,
+.callout-fail,
+.callout-failure,
+.callout-missing,
+.callout-bug {
+  --callout-bg: #fdf5f6;
+  --callout-border: #f0cad0;
+  --callout-title-color: #b4232d;
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9L7.9 2z'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] .callout-important,
+[data-theme='dark'] .callout-danger,
+[data-theme='dark'] .callout-error,
+[data-theme='dark'] .callout-fail,
+[data-theme='dark'] .callout-failure,
+[data-theme='dark'] .callout-missing,
+[data-theme='dark'] .callout-bug {
+  --callout-bg: #29171a;
+  --callout-border: #512a30;
+  --callout-title-color: #fca5a5;
+}
+
+.callout-example {
+  --callout-bg: #f7f5fe;
+  --callout-border: #d8d0f2;
+  --callout-title-color: var(--primary-hover);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 6-6 6 6 6'/%3E%3Cpath d='m16 6 6 6-6 6'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] .callout-example {
+  --callout-bg: #211e2d;
+  --callout-border: #3b3454;
+  --callout-title-color: var(--primary-hover);
+}
+
+.callout-quote,
+.callout-cite {
+  --callout-bg: #f9f9fb;
+  --callout-border: var(--border);
+  --callout-title-color: #595959;
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] .callout-quote,
+[data-theme='dark'] .callout-cite {
+  --callout-bg: #1b1b1e;
+  --callout-border: var(--border);
+  --callout-title-color: #a8a8b2;
+}

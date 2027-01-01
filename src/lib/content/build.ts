@@ -109,7 +109,10 @@ export async function buildContent(
       if (!isSearchDefaultItem(item)) throw new Error('搜索默认条目字段校验失败：' + href);
     }
     await writeFile(path.join(data, 'search-defaults.json'), JSON.stringify(searchDefaults), { flag: 'wx' });
-    const searchRecords = manifest.posts.map(post => toPagefindRecord(post, bodies.get(postKey(post))?.text ?? ''));
+    const searchRecords = manifest.posts.map(post => {
+      const compiled = bodies.get(postKey(post));
+      return toPagefindRecord(post, compiled?.text ?? '', compiled?.searchKeywords ?? []);
+    });
     if (publish) {
       await writeSearchIndex(stage, searchRecords);
     }

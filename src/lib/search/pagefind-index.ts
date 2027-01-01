@@ -83,13 +83,29 @@ export function isSearchDefaultItem(record: unknown): record is SearchDefaultIte
   return isSafePostHref(item.section, item.href);
 }
 
-export function toPagefindRecord(post: SearchSource, bodyText: string): PagefindRecordInput {
+export function toPagefindRecord(
+  post: SearchSource,
+  bodyText: string,
+  searchKeywords: readonly string[] = [],
+): PagefindRecordInput {
   const { href, section, title, description, date, tags } = post;
   if (!isSafePostHref(section, href)) {
     throw new Error(`Pagefind 记录包含非法站内链接：${href}`);
   }
   const normalizedTags = [...tags];
-  const fullContent = [title, normalizedTags.join(' '), description, bodyText]
+  const baseParts = [title, normalizedTags.join(' '), description, bodyText].filter(Boolean);
+  const baseLower = baseParts.join('\n').toLowerCase();
+  const extraTerms: string[] = [];
+  const seenExtra = new Set<string>();
+  for (const raw of searchKeywords) {
+    const term = raw.trim();
+    if (!term) continue;
+    const lower = term.toLowerCase();
+    if (seenExtra.has(lower) || baseLower.includes(lower)) continue;
+    seenExtra.add(lower);
+    extraTerms.push(term);
+  }
+  const fullContent = [...baseParts, extraTerms.join(' ')]
     .filter(Boolean)
     .join('\n');
   return {

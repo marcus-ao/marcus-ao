@@ -183,9 +183,9 @@ export function wrapCodeBlocks(
 
     const actions = [
       ...(!plan.isCompact
-        ? [button('code-block-wrap-button', id, '', labels.wrapAria, { ariaPressed: 'false', title: labels.wrap })]
+        ? [button('code-block-wrap-button', id, '', labels.wrapAria, { ariaPressed: 'false', title: labels.wrapTitle })]
         : []),
-      button('code-block-copy-button', id, '', labels.copyAria, { title: labels.copy }),
+      button('code-block-copy-button', id, '', labels.copyAria, { title: labels.copyTitle }),
       h('span.sr-only', { role: 'status', ariaAtomic: 'true' }),
     ];
 

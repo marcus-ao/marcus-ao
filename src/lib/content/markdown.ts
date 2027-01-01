@@ -16,6 +16,7 @@ import { h } from 'hastscript';
 import { visit } from 'unist-util-visit';
 import type { Root as MarkdownRoot } from 'mdast';
 import type { Root, Element, Properties } from 'hast';
+import { getPublicEnv } from '@/lib/config/env';
 import type { ArticleBody, TocItem } from './model';
 import type { Source } from './source';
 import { expandWiki } from './wiki';
@@ -28,7 +29,17 @@ import {
   type HighlightWarning,
 } from './code-highlight';
 import { defaultEmbedRegistry, type ResolvedMedia } from './embeds';
-import { alignAnchors, alignFootnotes, extractText, hiddenLabel, schema, structure } from './structure';
+import {
+  alignAnchors,
+  alignFootnotes,
+  enhanceStandaloneLinks,
+  extractSearchableLinkTerms,
+  extractText,
+  hiddenLabel,
+  markMathNoteRefs,
+  schema,
+  structure,
+} from './structure';
 
 export type Reference = { url: string; role: 'image' | 'link' | 'embed'; line: number };
 export type Resolution = {
@@ -45,6 +56,7 @@ export type Resolver = (ref: Reference) => Promise<Resolution>;
 export type Compiled = ArticleBody & {
   characters: string;
   text: string;
+  searchKeywords: string[];
   readingTime: number;
   hasWikiLinks: boolean;
   warnings: string[];
@@ -277,9 +289,11 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
   const { locale } = source.post;
   const chinese = locale === 'zh-CN';
   let text = '';
+  let searchKeywords: string[] = [];
   let hasWikiLinks = false;
   let untrustedMath = false;
   let highlightWarnings: HighlightWarning[] = [];
+  let definedNoteNumbers = new Set<string>();
   let references: ReturnType<typeof inspect> = { ids: [], links: [], characters: '', hasMath: false };
   // 每次编译签发不可预测的随机令牌，仅允许编译器自身生成的 Markdown 围栏携带元信息穿透清洗器。
   const fenceTokenPrefix = 'fc-' + randomBytes(8).toString('hex') + '-';
@@ -311,12 +325,24 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
     .use(() => (tree: Root) => alignFootnotes(tree, source.file))
     .use(rehypeRaw)
     .use(rehypeSanitize, compileSchema)
-    .use(() => (tree: Root) => structure(tree, locale))
+    .use(() => (tree: Root) => { definedNoteNumbers = structure(tree, locale); })
     .use(() => async (tree: Root) => resolveTree(tree, resolve, source))
     .use(rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] })
     .use(rehypeSlug)
     .use(() => alignAnchors)
-    .use(() => (tree: Root) => { text = extractText(tree, toc); })
+    .use(() => (tree: Root) => {
+      text = extractText(tree, toc);
+      const { siteUrl, assetCdnOrigin, sandboxOrigin } = getPublicEnv();
+      const ownOrigins = new Set(
+        [siteUrl, assetCdnOrigin, sandboxOrigin]
+          .filter((origin): origin is string => Boolean(origin))
+          .map(origin => {
+            try { return new URL(origin).origin; } catch { return ''; }
+          })
+          .filter(Boolean),
+      );
+      searchKeywords = extractSearchableLinkTerms(tree, ownOrigins);
+    })
     .use(rehypeKatex, {
       trust: () => {
         untrustedMath = true;
@@ -325,6 +351,10 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
       strict: (code: string) => (code === 'htmlExtension' ? 'error' : 'warn'),
       throwOnError: true,
     })
+    .use(() => (tree: Root) => {
+      markMathNoteRefs(tree, definedNoteNumbers);
+      enhanceStandaloneLinks(tree);
+    })
     .use(() => prepareCodeBlocks)
     .use(() => async (tree: Root) => {
       highlightWarnings = await highlightCodeBlocks(tree, fenceMetaMap, highlightedMeta);
@@ -332,7 +362,11 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
     .use(rehypeAutolinkHeadings, {
       test: node => !hiddenLabel(node),
       behavior: 'append',
-      properties: { className: ['anchor-heading-link'], ariaLabel: chinese ? '本节链接' : 'Link to this section' },
+      properties: {
+        className: ['anchor-heading-link'],
+        title: 'Link to this section',
+        ariaLabel: chinese ? '本节链接' : 'Link to this section',
+      },
       content: h('span', '#'),
     })
     .use(() => (tree: Root) => {
@@ -356,5 +390,5 @@ export async function compile(source: Source, sources: Source[], resolve: Resolv
     throw new Error(source.file + ':' + (source.offset + (message.line ?? 1)) + ' [' + kind + '] 渲染器报告错误');
   }
   if (toc.some(item => !item.text || !item.id)) throw new Error(source.file + ' [heading] 标题缺少文本或锚点');
-  return { contentHtml: String(rendered), toc, text, hasWikiLinks, warnings, readingTime: estimate(text), ...references };
+  return { contentHtml: String(rendered), toc, text, searchKeywords, hasWikiLinks, warnings, readingTime: estimate(text), ...references };
 }

@@ -1,6 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { TocItem } from '@/lib/content/model';
 import { cn } from '@/lib/utils/cn';
@@ -11,25 +21,39 @@ type TableOfContentsProps = {
   title: string;
 };
 
+type TableOfContentsContextValue = {
+  ariaLabel: string;
+  items: TocItem[];
+  title: string;
+  activeId: string;
+  minDepth: number;
+  handleSelect: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
+};
+
+const TableOfContentsContext = createContext<TableOfContentsContextValue | null>(null);
+
 // 标题越过视口上方这条线后，高亮对应目录项。
 const ACTIVE_LINE_OFFSET = 110;
 const SMOOTH_SCROLL_IDLE_MS = 180;
 const SMOOTH_SCROLL_MAX_MS = 2500;
 
+// 章节留白放在 li 上；层级缩进统一写在 a 自身，确保左侧激活指示条始终贴合固定轨道。
 const depthItemClasses: Record<number, string> = {
-  2: 'pl-0',
-  3: 'pl-[0.55rem]',
-  4: 'pl-4',
-  5: 'pl-[1.35rem]',
-  6: 'pl-[1.35rem]',
+  2: 'mt-2.5 first:mt-0 mb-[0.06rem]',
+  3: 'mt-0.5 mb-[0.05rem]',
+  4: 'mb-[0.04rem]',
+  5: 'mb-[0.04rem]',
+  6: 'mb-[0.04rem]',
 };
 
+// H2–H5/H6 字号依次为 14 / 13.5 / 13 / 12.5px，相对缩进 0 / 10 / 20 / 30px（叠加 14px 轨道留白）；
+// 全层级保留完整对比度前景色（不使用降低不透明度的 muted-foreground），确保亮暗模式均满足 WCAG AA。
 const depthLinkClasses: Record<number, string> = {
-  2: 'text-[0.98em] font-semibold text-foreground',
-  3: 'text-[0.95em]',
-  4: 'text-[0.88em]',
-  5: 'text-[0.82em]',
-  6: 'text-[0.82em]',
+  2: 'pl-[14px] text-[14px] leading-[1.42] font-semibold text-foreground',
+  3: 'pl-[24px] text-[13.5px] leading-[1.42] font-medium text-foreground/82',
+  4: 'pl-[34px] text-[13px] leading-[1.42] font-normal text-muted-foreground',
+  5: 'pl-[44px] text-[12.5px] leading-[1.42] font-normal text-muted-foreground',
+  6: 'pl-[44px] text-[12.5px] leading-[1.42] font-normal text-muted-foreground',
 };
 
 function getScrollMarginTop(element: HTMLElement) {
@@ -91,11 +115,56 @@ function keepActiveLinkVisible(container: HTMLElement | null) {
   }
 }
 
-export default function TableOfContents({
+function TocLinkList({ mobile = false }: { mobile?: boolean }) {
+  const ctx = useContext(TableOfContentsContext);
+  if (!ctx || ctx.items.length === 0) return null;
+  const { items, minDepth, activeId, handleSelect } = ctx;
+
+  return (
+    <ol
+      data-slot="toc-list"
+      className={cn(
+        'toc-list m-0 list-none p-0',
+        mobile && 'mt-3 max-h-[min(52vh,420px)] overflow-auto border-l border-border',
+      )}
+    >
+      {items.map(item => {
+        const displayDepth = Math.min(6, Math.max(2, item.depth - minDepth + 2));
+        const isActive = activeId === item.id;
+
+        return (
+          <li
+            key={item.id}
+            className={depthItemClasses[displayDepth]}
+          >
+            <a
+              href={`#${encodeURIComponent(item.id)}`}
+              aria-current={isActive ? 'location' : undefined}
+              onClick={event => handleSelect(event, item.id)}
+              className={cn(
+                'relative block py-[0.24rem] pr-2 text-inherit no-underline wrap-anywhere transition-colors duration-200 ease-[var(--ease-standard)] hover:text-primary focus-visible:text-primary',
+                depthLinkClasses[displayDepth],
+                isActive && 'text-primary',
+              )}
+            >
+              {item.text}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * 桌面与移动端目录共享唯一一份高亮状态、滚动监听与锚点同步逻辑，避免双实例重复注册。
+ */
+export function TableOfContentsProvider({
   ariaLabel,
   items,
   title,
-}: TableOfContentsProps) {
+  children,
+}: TableOfContentsProps & { children: ReactNode }) {
   const ids = useMemo(() => items.map(item => item.id), [items]);
   const minDepth = useMemo(() => {
     if (items.length === 0) return 2;
@@ -103,8 +172,6 @@ export default function TableOfContents({
   }, [items]);
   const [activeId, setActiveId] = useState('');
   const endTargetRef = useRef('');
-  const desktopTocRef = useRef<HTMLElement>(null);
-  const mobileTocRef = useRef<HTMLDetailsElement>(null);
   const settleTimerRef = useRef<number | null>(null);
   const settleMaxTimerRef = useRef<number | null>(null);
   const settlePreferredRef = useRef<string | undefined>(undefined);
@@ -309,7 +376,8 @@ export default function TableOfContents({
     const observer = new ResizeObserver(onScroll);
     const article = document.querySelector('[data-slot="article-content"], .article-content');
     if (article) observer.observe(article);
-    if (mobileTocRef.current) observer.observe(mobileTocRef.current);
+    const mobileToc = document.querySelector('[data-slot="toc-mobile"]');
+    if (mobileToc) observer.observe(mobileToc);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('scrollend', onScrollEnd, { passive: true });
     window.addEventListener('wheel', onManualInput, { passive: true });
@@ -342,126 +410,140 @@ export default function TableOfContents({
     };
   }, [clearSettle, finishSettle, ids, scheduleForcedActiveIdUpdate, scheduleHeadingScroll, updateActiveId]);
 
-  useEffect(() => {
-    keepActiveLinkVisible(desktopTocRef.current);
-    keepActiveLinkVisible(mobileTocRef.current);
-  }, [activeId]);
+  const handleSelect = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
 
-  if (items.length === 0) {
-    return null;
-  }
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const handleSelect = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
+      commitActiveId(id);
+      clearSettle();
+      handledPopstateUrlRef.current = null;
 
-    const target = document.getElementById(id);
-    if (!target) return;
-    event.preventDefault();
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (getDecodedHashId() !== id) {
+        window.history.pushState(null, '', '#' + encodeURIComponent(id));
+      }
 
-    commitActiveId(id);
-    clearSettle();
-    handledPopstateUrlRef.current = null;
+      // 移动端先收起折叠目录，再在下一帧测量并滚动至目标标题，防止折叠高度变化导致定位偏移。
+      const mobileToc = event.currentTarget.closest<HTMLDetailsElement>('[data-slot="toc-mobile"]');
+      if (mobileToc?.open) {
+        mobileToc.open = false;
+      }
 
-    if (getDecodedHashId() !== id) {
-      window.history.pushState(null, '', '#' + encodeURIComponent(id));
-    }
+      // 减弱动效时在 rAF 完成瞬时滚动后再同步高亮，避免 setTimeout(0) 抢跑导致闪烁；
+      // 平滑滚动则按 scrollend / 滚动停稳防抖收尾，兼容超长文章滚动耗时。
+      if (prefersReducedMotion) {
+        scheduleHeadingScroll(id, 'instant', () => {
+          updateActiveId({ force: true, preferredId: id });
+        });
+        return;
+      }
 
-    const mobileToc = event.currentTarget.closest<HTMLDetailsElement>('[data-slot="toc-mobile"]');
-    mobileToc?.removeAttribute('open');
-
-    // 减弱动效时在 rAF 完成瞬时滚动后再同步高亮，避免 setTimeout(0) 抢跑导致闪烁；
-    // 平滑滚动则按 scrollend / 滚动停稳防抖收尾，兼容超长文章滚动耗时。
-    if (prefersReducedMotion) {
-      scheduleHeadingScroll(id, 'instant', () => {
-        updateActiveId({ force: true, preferredId: id });
+      settlePreferredRef.current = id;
+      scheduleHeadingScroll(id, 'smooth', () => {
+        settleTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_IDLE_MS);
+        settleMaxTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_MAX_MS);
       });
-      return;
-    }
+    },
+    [clearSettle, commitActiveId, finishSettle, scheduleHeadingScroll, updateActiveId],
+  );
 
-    settlePreferredRef.current = id;
-    scheduleHeadingScroll(id, 'smooth', () => {
-      settleTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_IDLE_MS);
-      settleMaxTimerRef.current = window.setTimeout(finishSettle, SMOOTH_SCROLL_MAX_MS);
-    });
-  };
-
-  const renderLinks = (mobile = false) => (
-    <ol
-      data-slot="toc-list"
-      className={cn(
-        'toc-list m-0 list-none p-0',
-        mobile && 'mt-3 max-h-[min(52vh,420px)] overflow-auto',
-      )}
-    >
-      {items.map(item => {
-        const displayDepth = Math.min(6, Math.max(2, item.depth - minDepth + 2));
-        const isActive = activeId === item.id;
-
-        return (
-          <li
-            key={item.id}
-            className={cn('mb-[0.08rem]', depthItemClasses[displayDepth])}
-          >
-            <a
-              href={`#${encodeURIComponent(item.id)}`}
-              aria-current={isActive ? 'location' : undefined}
-              onClick={event => handleSelect(event, item.id)}
-              className={cn(
-                'relative block py-[0.26rem] pl-[0.7rem] text-inherit no-underline wrap-anywhere transition-[color,transform] duration-200 ease-[var(--ease-standard)] hover:translate-x-0.5 hover:text-primary motion-reduce:hover:translate-x-0',
-                depthLinkClasses[displayDepth],
-                isActive && 'font-bold text-primary',
-              )}
-            >
-              {item.text}
-            </a>
-          </li>
-        );
-      })}
-    </ol>
+  const value = useMemo<TableOfContentsContextValue>(
+    () => ({
+      ariaLabel,
+      items,
+      title,
+      activeId,
+      minDepth,
+      handleSelect,
+    }),
+    [activeId, ariaLabel, handleSelect, items, minDepth, title],
   );
 
   return (
-    <>
-      <aside
-        ref={desktopTocRef}
-        data-slot="toc-desktop"
-        className="col-start-2 row-start-1 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-auto border-l border-border bg-transparent py-[0.15rem] pl-4 text-[0.86rem] leading-[1.45] text-muted-foreground [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] compact:hidden"
-        aria-label={ariaLabel}
-      >
-        <p className="mt-0 mb-2 text-[0.76rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-          {title}
-        </p>
-        {renderLinks()}
-      </aside>
+    <TableOfContentsContext.Provider value={value}>
+      {children}
+    </TableOfContentsContext.Provider>
+  );
+}
 
-      <details
-        ref={mobileTocRef}
-        data-slot="toc-mobile"
-        className="group hidden compact:mb-6 compact:block compact:rounded-lg compact:border compact:border-border compact:bg-surface compact:p-4 compact:text-foreground"
-        aria-label={ariaLabel}
-        onToggle={event => {
-          if (event.currentTarget.open) keepActiveLinkVisible(event.currentTarget);
-        }}
-      >
-        <summary className="flex cursor-pointer list-none items-center gap-2 font-sans font-bold leading-snug text-primary">
-          <ChevronRight
-            className="size-4 shrink-0 transition-transform duration-200 ease-[var(--ease-standard)] group-open:rotate-90"
-            aria-hidden="true"
-          />
-          <span>{title}</span>
-        </summary>
-        {renderLinks(true)}
-      </details>
-    </>
+export function DesktopTableOfContents() {
+  const ctx = useContext(TableOfContentsContext);
+  const containerRef = useRef<HTMLElement>(null);
+  const activeId = ctx?.activeId ?? '';
+
+  useEffect(() => {
+    keepActiveLinkVisible(containerRef.current);
+  }, [activeId]);
+
+  if (!ctx || ctx.items.length === 0) return null;
+
+  return (
+    <aside
+      ref={containerRef}
+      data-slot="toc-desktop"
+      className="col-start-2 row-start-1 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-auto border-l border-border bg-transparent py-[0.15rem] pl-0 text-muted-foreground [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] toc-stacked:hidden"
+      aria-label={ctx.ariaLabel}
+    >
+      <p className="mt-0 mb-2.5 pl-[14px] text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        {ctx.title}
+      </p>
+      <TocLinkList />
+    </aside>
+  );
+}
+
+export function MobileTableOfContents() {
+  const ctx = useContext(TableOfContentsContext);
+  const containerRef = useRef<HTMLDetailsElement>(null);
+  const activeId = ctx?.activeId ?? '';
+
+  useEffect(() => {
+    keepActiveLinkVisible(containerRef.current);
+  }, [activeId]);
+
+  if (!ctx || ctx.items.length === 0) return null;
+
+  return (
+    <details
+      ref={containerRef}
+      data-slot="toc-mobile"
+      className="group hidden toc-stacked:block mb-7 border-y border-border/80 bg-transparent py-3 text-foreground"
+      aria-label={ctx.ariaLabel}
+      onToggle={event => {
+        if (event.currentTarget.open) keepActiveLinkVisible(event.currentTarget);
+      }}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-sans text-[0.94rem] font-semibold leading-snug text-foreground transition-colors duration-200 ease-[var(--ease-standard)] hover:text-primary focus-visible:text-primary">
+        <ChevronRight
+          className="size-4 shrink-0 text-primary transition-transform duration-200 ease-[var(--ease-standard)] group-open:rotate-90"
+          aria-hidden="true"
+        />
+        <span>{ctx.title}</span>
+      </summary>
+      <TocLinkList mobile />
+    </details>
+  );
+}
+
+export default function TableOfContents(props: TableOfContentsProps) {
+  if (props.items.length === 0) return null;
+  return (
+    <TableOfContentsProvider {...props}>
+      <DesktopTableOfContents />
+      <MobileTableOfContents />
+    </TableOfContentsProvider>
   );
 }

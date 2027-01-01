@@ -81,13 +81,91 @@ export async function reducedMotionAssertions(page: Page) {
   assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
 }
 
-/** 验证默认动效下主题切换 View Transitions 圆形揭幕结束后的属性清理。 */
+/** 验证默认动效下主题切换 View Transitions 圆形揭幕的单段缓动曲线、首尾关键帧、双向切换与快速连点零未处理异常。 */
 export async function themeViewTransition(page: Page) {
-  await page.goto('/');
-  const toggle = page.locator('[data-slot="theme-toggle"]');
-  await toggle.waitFor();
-  await toggle.click();
-  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'
-    && !document.documentElement.hasAttribute('data-theme-transition'));
-  assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+  const pageErrors: string[] = [];
+  const onPageError = (err: Error) => { pageErrors.push(`${err.name}: ${err.message}`); };
+  page.on('pageerror', onPageError);
+  try {
+    await page.addInitScript(() => {
+      const win = window as Window & { __unhandledRejections?: string[] };
+      win.__unhandledRejections = [];
+      window.addEventListener('unhandledrejection', event => {
+        const reason = event.reason;
+        const msg = reason instanceof Error ? `${reason.name}: ${reason.message}` : String(reason);
+        win.__unhandledRejections?.push(msg);
+      });
+    });
+
+    await page.goto('/');
+    const toggle = page.locator('[data-slot="theme-toggle"]');
+    await toggle.waitFor();
+
+    // 确认全局样式表采用单段连续 0.76s cubic-bezier(0.44, 0.06, 0.22, 1) 圆形揭幕，且关键帧仅含首尾两帧。
+    const animationAudit = await page.evaluate(() => {
+      let revealAnimationCss = '';
+      let keyframeOffsets: string[] = [];
+      for (const sheet of [...document.styleSheets]) {
+        let rules: CSSRuleList;
+        try {
+          rules = sheet.cssRules;
+        } catch {
+          continue;
+        }
+        for (const rule of [...rules]) {
+          if (rule instanceof CSSKeyframesRule && rule.name === 'theme-reveal') {
+            keyframeOffsets = [...rule.cssRules].map(kf => (kf as CSSKeyframeRule).keyText);
+          } else if (rule.cssText.includes('view-transition-new(root)') && rule.cssText.includes('theme-reveal')) {
+            revealAnimationCss = rule.cssText;
+          }
+        }
+      }
+      return { revealAnimationCss, keyframeOffsets };
+    });
+    assert.match(animationAudit.revealAnimationCss, /(?:0?\.76s|760ms)/, '未检测到 0.76s 时长: ' + animationAudit.revealAnimationCss);
+    assert.match(
+      animationAudit.revealAnimationCss,
+      /cubic-bezier\(\s*0?\.44\s*,\s*0?\.06\s*,\s*0?\.22\s*,\s*1\s*\)/,
+      '未检测到单段 cubic-bezier(0.44, 0.06, 0.22, 1) 曲线: ' + animationAudit.revealAnimationCss,
+    );
+    assert.equal(animationAudit.keyframeOffsets.length, 2, 'theme-reveal 应仅保留首尾两帧: ' + JSON.stringify(animationAudit.keyframeOffsets));
+
+    // 1) 亮 -> 暗切换后自动清理过渡标记。
+    await toggle.click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'
+      && !document.documentElement.hasAttribute('data-theme-transition'));
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+
+    // 2) 暗 -> 亮切换后同样自动清理过渡标记。
+    await toggle.click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light'
+      && !document.documentElement.hasAttribute('data-theme-transition'));
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+
+    // 3) 在首次过渡 ready 之前快速连续触发 2 次（light -> dark -> light）：零 AbortError，最终状态与标记干净。
+    await toggle.click();
+    await page.waitForTimeout(15);
+    await toggle.click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light'
+      && !document.documentElement.hasAttribute('data-theme-transition'));
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+
+    // 4) 快速连续触发 3 次（light -> dark -> light -> dark）：零 AbortError，落定暗色并清理过渡标记。
+    await toggle.click();
+    await page.waitForTimeout(12);
+    await toggle.click();
+    await page.waitForTimeout(12);
+    await toggle.click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'
+      && !document.documentElement.hasAttribute('data-theme-transition'));
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+
+    // 等待一个宏任务以确保任何异步 unhandledrejection 有机会派发。
+    await page.waitForTimeout(50);
+    const rejections = await page.evaluate(() => (window as Window & { __unhandledRejections?: string[] }).__unhandledRejections ?? []);
+    assert.deepEqual(rejections, [], '主题快速连续切换出现未处理的 Promise 拒绝');
+    assert.deepEqual(pageErrors, [], '主题快速连续切换触发页面未捕获异常');
+  } finally {
+    page.off('pageerror', onPageError);
+  }
 }

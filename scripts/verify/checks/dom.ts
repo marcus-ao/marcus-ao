@@ -95,7 +95,13 @@ function text(node: ChildNode | ElementNode | undefined): string {
 // 发布快照只比较作者的正文，工具栏与嵌入控件另查目标。
 function articleText(node: ChildNode | ElementNode): string {
   if (isElement(node)) {
-    if (attr(node, 'data-code-chrome') !== undefined || byClass('code-block-header')(node) || byClass('code-block-footer')(node) || byClass('code-block-expand-button')(node)) return '';
+    if (
+      attr(node, 'data-code-chrome') !== undefined
+      || attr(node, 'data-link-chrome') !== undefined
+      || byClass('code-block-header')(node)
+      || byClass('code-block-footer')(node)
+      || byClass('code-block-expand-button')(node)
+    ) return '';
     if (attr(node, 'data-embed-chrome') !== undefined) {
       if (node.tagName === 'figure') {
         return (node.childNodes ?? [])

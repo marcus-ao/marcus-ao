@@ -1,5 +1,7 @@
 import type { SearchDefaultItem } from '@/lib/search/pagefind-index';
 import SearchCommandDialog from '@/components/search/SearchCommandDialog';
+import { cn } from '@/lib/utils/cn';
+import { PAGE_CONTAINER_CLASS } from './page-container';
 import NavLinks from './NavLinks';
 import ThemeToggle from './ThemeToggle';
 
@@ -12,7 +14,7 @@ export default function SiteNavigation({
 }) {
   return (
     <nav
-      className="mx-auto flex w-full max-w-5xl flex-wrap items-center box-border pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] compact:pl-[max(15px,env(safe-area-inset-left))] compact:pr-[max(15px,env(safe-area-inset-right))] narrow:pl-[max(10px,env(safe-area-inset-left))] narrow:pr-[max(10px,env(safe-area-inset-right))]"
+      className={cn(PAGE_CONTAINER_CLASS, 'flex flex-wrap items-center')}
       aria-label="Main navigation"
     >
       <NavLinks />

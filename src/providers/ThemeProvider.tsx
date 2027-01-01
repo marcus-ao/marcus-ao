@@ -8,10 +8,21 @@ type ThemeContextType = {
   theme: Theme | null;
   toggleTheme: (origin?: ToggleOrigin) => void;
 };
-type ViewTransitionHandle = { finished?: Promise<unknown> };
+type ViewTransitionHandle = {
+  ready?: Promise<unknown>;
+  finished?: Promise<unknown>;
+};
 type DocumentWithViewTransition = Document & {
   startViewTransition?: (callback: () => void) => ViewTransitionHandle | void;
 };
+
+/** 仅将浏览器因新过渡抢占而产生的预期 AbortError 视为正常中断，不吞掉其他真实异常。 */
+function isExpectedTransitionAbort(error: unknown): boolean {
+  return (
+    (typeof DOMException !== 'undefined' && error instanceof DOMException && error.name === 'AbortError')
+    || (error instanceof Error && error.name === 'AbortError')
+  );
+}
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
@@ -28,6 +39,7 @@ function subscribeTheme(notify: () => void) {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => null);
   const preference = useRef<Theme | null>(null);
+  const transitionTokenRef = useRef(0);
 
   useEffect(() => {
     const media = window.matchMedia(themeSettings.query);
@@ -81,6 +93,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
+    const token = ++transitionTokenRef.current;
     root.style.setProperty('--vt-x', `${x}px`);
     root.style.setProperty('--vt-y', `${y}px`);
     root.style.setProperty('--vt-r', `${endRadius}px`);
@@ -88,16 +101,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const transition = startViewTransition.call(document, applyNext);
-      const finished = transition && typeof transition === 'object' ? transition.finished : undefined;
-      if (finished && typeof finished.finally === 'function') {
-        void finished.catch(() => {}).finally(() => {
-          root.removeAttribute('data-theme-transition');
+      const ready = transition && typeof transition === 'object' ? transition.ready : undefined;
+      if (ready && typeof ready.catch === 'function') {
+        void ready.catch(error => {
+          if (!isExpectedTransitionAbort(error)) throw error;
         });
-      } else {
+      }
+      const finished = transition && typeof transition === 'object' ? transition.finished : undefined;
+      if (finished && typeof finished.catch === 'function') {
+        void finished
+          .catch(error => {
+            if (!isExpectedTransitionAbort(error)) throw error;
+          })
+          .finally(() => {
+            if (transitionTokenRef.current === token) {
+              root.removeAttribute('data-theme-transition');
+            }
+          });
+      } else if (transitionTokenRef.current === token) {
         root.removeAttribute('data-theme-transition');
       }
     } catch {
-      root.removeAttribute('data-theme-transition');
+      if (transitionTokenRef.current === token) {
+        root.removeAttribute('data-theme-transition');
+      }
       applyNext();
     }
   }, []);

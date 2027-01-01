@@ -30,7 +30,7 @@ function setCopyButtonState(button: HTMLButtonElement, state: 'idle' | 'copied' 
   button.classList.toggle('is-copied', state === 'copied');
   button.classList.toggle('is-failed', state === 'failed');
   applyFeedbackState(button, state === 'copied' ? 'success' : state === 'failed' ? 'failed' : 'idle', 'ghost');
-  const title = state === 'copied' ? labels.copied : state === 'failed' ? labels.copyFailed : labels.copy;
+  const title = state === 'copied' ? labels.copiedTitle : state === 'failed' ? labels.copyFailedTitle : labels.copyTitle;
   button.title = title;
   button.setAttribute(
     'aria-label',
@@ -241,7 +241,7 @@ function enhanceCodeBlock(
     block.classList.toggle('is-wrapped', wrapped);
     if (wrap) {
       wrap.setAttribute('aria-pressed', String(wrapped));
-      wrap.title = wrapped ? labels.unwrap : labels.wrap;
+      wrap.title = wrapped ? labels.unwrapTitle : labels.wrapTitle;
     }
   };
 

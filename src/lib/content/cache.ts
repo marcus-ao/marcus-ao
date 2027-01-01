@@ -55,6 +55,7 @@ function isSaved(value: unknown): value is Saved {
     && typeof result.hasMath === 'boolean'
     && typeof result.characters === 'string'
     && typeof result.text === 'string'
+    && isStringArray(result.searchKeywords)
     && typeof result.readingTime === 'number'
     && typeof result.hasWikiLinks === 'boolean'
     && isStringArray(result.warnings)
@@ -62,17 +63,26 @@ function isSaved(value: unknown): value is Saved {
     && isStringArray(result.links);
 }
 
-async function compilerFingerprint(root: string) {
+export async function getCompilerTrackedFiles(root: string, extraFiles: readonly string[] = []): Promise<string[]> {
   const dir = path.join(PROJECT_ROOT, 'src/lib/content');
   const files = (await readdir(dir)).filter(f => f.endsWith('.ts')).sort().map(f => path.join(dir, f));
   files.push(
+    path.join(PROJECT_ROOT, 'src/lib/utils/content-link.ts'),
+    path.join(PROJECT_ROOT, 'src/lib/utils/dates.ts'),
+    path.join(PROJECT_ROOT, 'src/lib/utils/frontmatter.ts'),
     path.join(PROJECT_ROOT, 'src/lib/config/site.ts'),
     path.join(PROJECT_ROOT, 'src/lib/config/env.ts'),
     path.join(PROJECT_ROOT, 'pnpm-lock.yaml'),
+    ...extraFiles,
   );
   const mediaR2File = path.join(root, 'manifests/media-r2.json');
   const hasMediaR2 = await exists(mediaR2File);
   if (hasMediaR2?.isFile()) files.push(mediaR2File);
+  return files;
+}
+
+export async function compilerFingerprint(root: string, extraFiles: readonly string[] = []) {
+  const files = await getCompilerTrackedFiles(root, extraFiles);
   const hashes = await Promise.all(files.map(async file => digest(await readFile(file))));
   hashes.push(digest(JSON.stringify(getPublicEnv())));
   return digest(JSON.stringify(hashes));
@@ -97,12 +107,17 @@ async function readSaved(file: string) {
   return parsed;
 }
 
-export async function compiler(root: string, dir: string, sources: Source[]) {
+export async function compiler(
+  root: string,
+  dir: string,
+  sources: Source[],
+  options?: { extraFingerprintFiles?: readonly string[] },
+) {
   for (const relative of ['build/content', 'build/content/cache']) {
     const directory = path.join(root, relative);
     if (await exists(directory)) await ensureDirectory(directory);
   }
-  const fingerprint = await compilerFingerprint(root);
+  const fingerprint = await compilerFingerprint(root, options?.extraFingerprintFiles);
   const destinations = digest(JSON.stringify(sources.map(({ post }) => [postKey(post), post.href])));
   const cache = path.join(dir, 'cache');
   await mkdir(cache, { recursive: true });

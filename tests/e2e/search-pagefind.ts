@@ -74,6 +74,12 @@ export async function searchAndEmail(page: Page) {
     ['专家混合模型', '/blog/nlp-series-introduction-basic-core-concepts'],
     ['五人委员会', '/share/250504/america_independence'],
     ['猫粮', '/share/260628/three-common-cat-foods'],
+    // 核验可读标题替换后，原公开来源域名、论文编号、标题与 404 原始地址均仍可精准检索到对应文章。
+    ['1706.03762', '/blog/what-is-transformer-and-how-it-works'],
+    ['datacamp', '/blog/what-is-transformer-and-how-it-works'],
+    ['1906.06821', MATH_ARTICLE],
+    ['Illustrated Transformer', '/blog/what-is-transformer-and-how-it-works'],
+    ['openmlsys', '/blog/computational-graphs-backpropagation'],
   ];
   for (const [query, expectedHref] of queries) {
     await field.fill(query);

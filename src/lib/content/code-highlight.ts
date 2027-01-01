@@ -32,13 +32,13 @@ const DOC_EMBED_LANGUAGES = new Set([
   'md', 'markdown', 'mdx', 'mkd', 'mdown', 'mkdn', 'mkdown', 'rmd',
 ]);
 
-/** 浅色编辑部画布主题（#F8F8FA）：以站点品牌电光紫呼应语法主色，全量 Token 对比度均 >= 5.2:1。 */
+/** 浅色编辑部画布主题（#FAFAFC）：以站点品牌电光紫呼应语法主色，全量 Token 对比度均 >= 5.2:1。 */
 const editorialLightTheme: ThemeRegistration = {
   name: 'editorial-light',
   type: 'light',
   colors: {
     'editor.foreground': LIGHT_FG,
-    'editor.background': '#F8F8FA',
+    'editor.background': '#FAFAFC',
   },
   tokenColors: [
     {
@@ -146,13 +146,13 @@ const editorialLightTheme: ThemeRegistration = {
   ],
 };
 
-/** 深色曜石画布主题（#17171C）：与站点 #121212 炭黑底色同温衔接，全量 Token 对比度均 >= 5.2:1。 */
+/** 深色曜石画布主题（#17171B）：与站点 #121212 炭黑底色同温衔接，全量 Token 对比度均 >= 5.2:1。 */
 const editorialDarkTheme: ThemeRegistration = {
   name: 'editorial-dark',
   type: 'dark',
   colors: {
     'editor.foreground': DARK_FG,
-    'editor.background': '#17171C',
+    'editor.background': '#17171B',
   },
   tokenColors: [
     {

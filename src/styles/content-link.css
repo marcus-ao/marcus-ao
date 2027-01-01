@@ -1,0 +1,348 @@
+/* 全站通用内容链接体系（脱离 .markdown-body 强依赖，供 ContentLink 组件与静态 Markdown 共享） */
+:root {
+  --content-link-color: #5b3ce0;
+  --content-link-hover: #4729cc;
+  --content-link-underline: color-mix(in srgb, #5b3ce0 38%, transparent);
+  --content-link-highlight: color-mix(in srgb, #6d4aff 15%, transparent);
+  --content-link-ref-hover-bg: color-mix(in srgb, #6d4aff 5.5%, transparent);
+  --content-link-ref-divider: color-mix(in srgb, var(--border) 72%, transparent);
+  --content-link-attachment-bg: color-mix(in srgb, var(--surface) 97.5%, var(--primary) 2.5%);
+  --content-link-attachment-border: color-mix(in srgb, var(--border) 94%, var(--primary) 6%);
+  --content-link-attachment-hover-bg: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  --content-link-attachment-hover-border: color-mix(in srgb, var(--primary) 34%, var(--border));
+}
+
+[data-theme='dark'] {
+  --content-link-color: #a98ffb;
+  --content-link-hover: #c6b7fd;
+  --content-link-underline: color-mix(in srgb, #a98ffb 42%, transparent);
+  --content-link-highlight: color-mix(in srgb, #a98ffb 22%, transparent);
+  --content-link-ref-hover-bg: color-mix(in srgb, #a98ffb 9%, transparent);
+  --content-link-ref-divider: color-mix(in srgb, var(--border) 72%, transparent);
+  --content-link-attachment-bg: color-mix(in srgb, var(--surface) 95%, var(--primary) 5%);
+  --content-link-attachment-border: color-mix(in srgb, var(--border) 90%, var(--primary) 10%);
+  --content-link-attachment-hover-bg: color-mix(in srgb, var(--primary) 13%, var(--surface));
+  --content-link-attachment-hover-border: color-mix(in srgb, var(--primary) 42%, var(--border));
+}
+
+/* 1. 正文与引用行内语义链接：克制紫色 + 细下划线 + 底部向上 32% 荧光笔渐扩，跨行逐行连贯无位移 */
+a.content-link--inline,
+:where(.markdown-body) a:not(.content-link):not(.zoomable-image):not(.anchor-heading-link):not(.markdown-embed-action):not([data-footnote-ref]):not([data-footnote-backref]):not(:has(img, picture)) {
+  color: var(--content-link-color);
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--content-link-underline);
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: auto;
+  overflow-wrap: break-word;
+  word-break: normal;
+  background-image: linear-gradient(var(--content-link-highlight), var(--content-link-highlight));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 2px;
+  transition:
+    color 220ms var(--ease-standard),
+    text-decoration-color 220ms var(--ease-standard),
+    background-size 220ms var(--ease-standard);
+}
+
+a.content-link--inline :is(strong, b, em, i),
+:where(.markdown-body) a:not(.content-link):not(.zoomable-image):not(.anchor-heading-link):not(.markdown-embed-action):not([data-footnote-ref]):not([data-footnote-backref]):not(:has(img, picture)) :is(strong, b, em, i) {
+  color: inherit;
+}
+
+a.content-link--inline:hover,
+a.content-link--inline:focus-visible,
+:where(.markdown-body) a:not(.content-link):not(.zoomable-image):not(.anchor-heading-link):not(.markdown-embed-action):not([data-footnote-ref]):not([data-footnote-backref]):not(:has(img, picture)):hover,
+:where(.markdown-body) a:not(.content-link):not(.zoomable-image):not(.anchor-heading-link):not(.markdown-embed-action):not([data-footnote-ref]):not([data-footnote-backref]):not(:has(img, picture)):focus-visible {
+  color: var(--content-link-hover);
+  text-decoration-color: color-mix(in srgb, currentColor 72%, transparent);
+  background-size: 100% 32%;
+}
+
+a.content-link--inline:focus-visible,
+:where(.markdown-body) a:not(.content-link):not(.zoomable-image):not(.anchor-heading-link):not(.markdown-embed-action):not([data-footnote-ref]):not([data-footnote-backref]):not(:has(img, picture)):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 2. 原始技术地址链接：完整单色可复制、无芯片底板与链环图标，自然边界优先换行并在超长串时折行 */
+a.content-link--url {
+  color: var(--content-link-color);
+  font-size: 0.94em;
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--content-link-underline);
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: auto;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  background-image: linear-gradient(var(--content-link-highlight), var(--content-link-highlight));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 2px;
+  transition:
+    color 220ms var(--ease-standard),
+    text-decoration-color 220ms var(--ease-standard),
+    background-size 220ms var(--ease-standard);
+}
+
+a.content-link--url:hover,
+a.content-link--url:focus-visible {
+  color: var(--content-link-hover);
+  text-decoration-color: color-mix(in srgb, currentColor 72%, transparent);
+  background-size: 100% 32%;
+}
+
+a.content-link--url:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 3. 文末参考文献列表与分组：行间淡分隔线 + 标题/来源两层排版，彻底去掉标题下划线避免与分隔线视觉冲突 */
+ul.content-reference-list {
+  list-style: none;
+  margin: 0.75rem 0 1.5rem;
+  padding: 0;
+  border-top: 1px solid var(--content-link-ref-divider);
+}
+
+/* 紧跟带底边框的 h1/h2 标题时省去顶边线，避免标题下出现双横线 */
+:is(h1, h2) + ul.content-reference-list {
+  margin-top: 0.25rem;
+  border-top: 0;
+}
+
+.content-reference-group {
+  margin: 1.15rem 0;
+}
+
+.content-reference-group:first-of-type {
+  margin-top: 0.85rem;
+}
+
+.content-reference-group:last-child {
+  margin-bottom: 1.5rem;
+}
+
+p.content-reference-group-label {
+  margin: 0 0 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.content-reference-group > ul.content-reference-list {
+  margin: 0;
+}
+
+ul.content-reference-list > li.content-reference-item {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--content-link-ref-divider);
+}
+
+a.content-link--reference,
+a.content-link--reference:visited,
+a.content-link--reference:hover,
+a.content-link--reference:focus-visible,
+a.content-link--reference:active {
+  text-decoration: none;
+}
+
+a.content-link--reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  row-gap: 0.22rem;
+  box-sizing: border-box;
+  width: calc(100% + 0.75rem);
+  margin-inline: -0.375rem;
+  min-height: 46px;
+  padding: 0.625rem 0.375rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--foreground);
+  transition:
+    background-color 200ms var(--ease-standard),
+    color 200ms var(--ease-standard);
+}
+
+a.content-link--reference .content-link-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--foreground);
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  word-break: normal;
+  transition: color 200ms var(--ease-standard);
+}
+
+a.content-link--reference .content-link-title :is(strong, b, em, i) {
+  color: inherit;
+}
+
+a.content-link--reference.content-link--raw .content-link-title {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  color: var(--content-link-color);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+a.content-link--reference .content-link-source {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  text-align: right;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  transition: color 200ms var(--ease-standard);
+}
+
+a.content-link--reference:hover,
+a.content-link--reference:focus-visible {
+  background-color: var(--content-link-ref-hover-bg);
+}
+
+a.content-link--reference:hover .content-link-title,
+a.content-link--reference:focus-visible .content-link-title,
+a.content-link--reference:visited .content-link-title,
+a.content-link--reference:active .content-link-title {
+  text-decoration: none;
+}
+
+a.content-link--reference:hover .content-link-title,
+a.content-link--reference:focus-visible .content-link-title {
+  color: var(--content-link-hover);
+}
+
+a.content-link--reference:hover .content-link-source,
+a.content-link--reference:focus-visible .content-link-source {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--muted-foreground));
+  text-decoration: none;
+}
+
+a.content-link--reference:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+/* 4. 独立文件附件（如 Colab PDF）：保留轻量文件容器、文档图标、原文件名与必要类型提示 */
+a.content-link--attachment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52em;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.42em 0.85em;
+  border: 1px solid var(--content-link-attachment-border);
+  border-radius: 8px;
+  background-color: var(--content-link-attachment-bg);
+  color: var(--foreground);
+  font-size: 0.92em;
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: middle;
+  transition:
+    color 200ms var(--ease-standard),
+    background-color 200ms var(--ease-standard),
+    border-color 200ms var(--ease-standard);
+}
+
+a.content-link--attachment::before {
+  content: "";
+  width: 1.02em;
+  height: 1.02em;
+  flex: 0 0 auto;
+  background-color: var(--content-link-color);
+  opacity: 0.86;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 13h4'/%3E%3Cpath d='M10 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 13h4'/%3E%3Cpath d='M10 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: opacity 200ms var(--ease-standard), background-color 200ms var(--ease-standard);
+}
+
+a.content-link--attachment[data-file-type]::after {
+  content: attr(data-file-type);
+  flex: 0 0 auto;
+  margin-left: 0.2em;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+a.content-link--attachment:hover,
+a.content-link--attachment:focus-visible {
+  border-color: var(--content-link-attachment-hover-border);
+  background-color: var(--content-link-attachment-hover-bg);
+  color: var(--content-link-hover);
+  text-decoration: none;
+}
+
+a.content-link--attachment:hover::before,
+a.content-link--attachment:focus-visible::before {
+  opacity: 1;
+  background-color: var(--content-link-hover);
+}
+
+a.content-link--attachment:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 窄屏（<= 480px）：有来源的参考文献统一为标题左上、来源另起一行置于右下角，原始地址保持左对齐且不预留空行 */
+@media (max-width: 480px) {
+  a.content-link--reference {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    row-gap: 0.2rem;
+    width: calc(100% + 0.5rem);
+    margin-inline: -0.25rem;
+    padding: 0.625rem 0.25rem;
+  }
+
+  a.content-link--reference .content-link-title {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  a.content-link--reference .content-link-source {
+    align-self: flex-end;
+    max-width: 100%;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}

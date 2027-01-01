@@ -1,14 +1,14 @@
 @reference "./globals.css";
 
 .article-content {
-  --code-bg: #f8f8fa;
-  --code-header-bg: #f8f8fa;
+  --code-bg: #fafafc;
+  --code-header-bg: #f4f4f8;
   --code-text: #1c1e26;
-  --code-border: rgba(24, 24, 40, 0.075);
-  --code-border-subtle: rgba(24, 24, 40, 0.045);
+  --code-border: rgba(24, 24, 44, 0.09);
+  --code-border-subtle: rgba(24, 24, 44, 0.055);
   --code-muted: #5a6270;
-  --code-line-number: #68707e;
-  --code-line-number-strong: #606876;
+  --code-line-number: #646c7a;
+  --code-line-number-strong: #525a68;
   --code-line-hover: rgba(109, 74, 255, 0.045);
   --code-line-hl-bg: rgba(109, 74, 255, 0.085);
   --code-diff-add-bg: rgba(20, 108, 67, 0.09);
@@ -23,27 +23,18 @@
   --code-scrollbar-thumb: rgba(28, 30, 38, 0.16);
   --code-scrollbar-thumb-hover: rgba(28, 30, 38, 0.34);
   --control-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.12);
-  --callout-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  --callout-warning-border: #f59e0b;
-  --callout-warning-bg: #fffbeb;
-  --callout-warning-title: #b45309;
-  --callout-tip-border: #10b981;
-  --callout-tip-bg: #f0fdf4;
-  --callout-tip-title: #047857;
-  --callout-important-border: #ef4444;
-  --callout-important-bg: #fef2f2;
-  --callout-important-title: #b91c1c;
+  --note-ref-color: #5a3ae0;
 }
 
 [data-theme='dark'] .article-content {
-  --code-bg: #17171c;
-  --code-header-bg: #17171c;
+  --code-bg: #17171b;
+  --code-header-bg: #1d1d23;
   --code-text: #e6e6ee;
-  --code-border: rgba(255, 255, 255, 0.08);
-  --code-border-subtle: rgba(255, 255, 255, 0.055);
+  --code-border: rgba(255, 255, 255, 0.09);
+  --code-border-subtle: rgba(255, 255, 255, 0.06);
   --code-muted: #9a9fb2;
-  --code-line-number: #858c9e;
-  --code-line-number-strong: #8d94a6;
+  --code-line-number: #888fa3;
+  --code-line-number-strong: #969db2;
   --code-line-hover: rgba(167, 139, 250, 0.07);
   --code-line-hl-bg: rgba(167, 139, 250, 0.13);
   --code-diff-add-bg: rgba(110, 231, 183, 0.11);
@@ -58,16 +49,7 @@
   --code-scrollbar-thumb: rgba(255, 255, 255, 0.16);
   --code-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
   --control-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.32);
-  --callout-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-  --callout-warning-border: #f59e0b;
-  --callout-warning-bg: #4a2c0d;
-  --callout-warning-title: #fde68a;
-  --callout-tip-border: #10b981;
-  --callout-tip-bg: #064e3b;
-  --callout-tip-title: #a7f3d0;
-  --callout-important-border: #ef4444;
-  --callout-important-bg: #7f1d1d;
-  --callout-important-title: #fecaca;
+  --note-ref-color: #a78bfa;
 }
 
 .article-content:lang(zh) {
@@ -82,17 +64,17 @@
   letter-spacing: 0;
 }
 
-/* 桌面/移动端目录左边框激活指示与原生折叠箭头 */
+/* 桌面/移动端目录左边框激活指示与原生折叠箭头（紧贴固定轨道左缘，避免缩进偏轨或 overflow 裁切） */
 .toc-list a::before {
   content: "";
   position: absolute;
-  left: calc(-1 * var(--space-4) - 1px);
-  top: 0.45rem;
-  bottom: 0.45rem;
+  left: 0;
+  top: 0.34rem;
+  bottom: 0.34rem;
   width: 2px;
   border-radius: 999px;
   background: transparent;
-  transition: background-color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
+  transition: background-color 0.2s var(--ease-standard);
 }
 
 .toc-list a[aria-current='location']::before {
@@ -185,8 +167,8 @@
   text-transform: uppercase;
 }
 
-/* 段落 */
-.markdown-body p {
+/* 段落（使用 :where 降低通用段落规则优先级，避免覆盖 Callout 末段零下边距） */
+:where(.markdown-body) p:not(.content-reference-group-label) {
   margin-bottom: 1.25em;
 }
 
@@ -241,64 +223,76 @@
   font-size: 0.72em;
   line-height: 0;
   vertical-align: baseline;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .markdown-body sup {
-  top: -0.5em;
+  top: -0.46em;
 }
 
 .markdown-body sub {
   bottom: -0.25em;
 }
 
-/* 链接：用 background-size 实现从左向右生长的下划线 */
-.markdown-body a {
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0% 0.08em;
-  padding-bottom: 0.05em;
-  transition: background-size 0.25s var(--ease-standard), color 0.2s var(--ease-standard);
+/* 明确注释角标（方案 B：无底色紫色正体数字，留足左右间距且不抬高整行） */
+.markdown-body sup[data-note-ref] {
+  margin-left: 0.2em;
+  margin-right: 0.14em;
+  font-size: 0.71em;
+  font-weight: 600;
+  font-style: normal;
+  color: var(--note-ref-color);
+  letter-spacing: 0.01em;
 }
 
-.markdown-body a:hover,
-.markdown-body a:focus-visible {
-  background-size: 100% 0.08em;
+/* 前方紧邻斜体强调时额外略增左距，消除斜体字向右倾斜导致的贴合 */
+.markdown-body :is(em, i) + sup[data-note-ref],
+.markdown-body strong:has(> :is(em, i)) + strong > sup[data-note-ref],
+.markdown-body strong:has(> :is(em, i)) + sup[data-note-ref] {
+  margin-left: 0.26em;
 }
 
-/* 引用和提示块有额外底色，加粗的链接也要保持可辨认。 */
-.markdown-body :is(blockquote, .callout) a,
-.markdown-body :is(blockquote, .callout) a strong {
-  color: var(--primary-hover);
+/* 以独立空底数 LaTeX 书写的注释角标（保留 KaTeX DOM 与 <annotation>，仅统一样式与留白） */
+.markdown-body .katex[data-note-ref] {
+  margin-left: 0.12em;
+  margin-right: 0.12em;
+  font-size: 1.02em;
+  color: var(--note-ref-color);
 }
+
+.markdown-body .katex[data-note-ref] .katex-html {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 正文链接样式已全部由 src/styles/content-link.css 统一承载，保持全站链接语言一致。 */
 
 /* 列表 (无序和有序) */
-.markdown-body ul,
-.markdown-body ol {
+:where(.markdown-body) ul:not(.content-reference-list),
+:where(.markdown-body) ol {
   margin-bottom: 1.25em;
   padding-left: 1.8em;
 }
 
 /* 恢复列表标记：Tailwind v4 Preflight 会把 ul/ol 重置为 list-style:none */
-.markdown-body ul {
+:where(.markdown-body) ul:not(.content-reference-list) {
   list-style: disc outside;
 }
-.markdown-body ol {
+:where(.markdown-body) ol {
   list-style: decimal outside;
 }
-.markdown-body ul ul {
+:where(.markdown-body) ul:not(.content-reference-list) ul {
   list-style-type: circle;
 }
-.markdown-body ul ul ul {
+:where(.markdown-body) ul:not(.content-reference-list) ul ul {
   list-style-type: square;
 }
 
-.markdown-body ul li,
-.markdown-body ol li {
+:where(.markdown-body) ul:not(.content-reference-list) li,
+:where(.markdown-body) ol li {
   margin-bottom: 0.5em;
 }
 
@@ -346,28 +340,18 @@
   list-style: none;
 }
 
-/* 引用块 */
+/* 普通引用块：透明底面 + 2px 灰紫细竖线 + 适当左缩进，与纯平细边框 Callout 明确分层 */
 .markdown-body blockquote {
   position: relative;
   margin: 1.5em 0;
-  padding: 1.05em 1.35em 1.05em 1.55em;
-  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
-  border-radius: 10px;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, transparent), transparent 48%),
-    color-mix(in srgb, var(--surface) 86%, var(--background));
+  padding: 0.15em 0 0.15em 1.15em;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 36%, var(--border));
+  border-radius: 0;
+  background: transparent;
   color: color-mix(in srgb, var(--foreground) 78%, var(--muted-foreground));
   font-style: normal;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
-}
-
-.markdown-body blockquote::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  border-radius: 10px 0 0 10px;
-  background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 45%, transparent));
+  box-shadow: none;
 }
 
 .markdown-body blockquote p:last-child {
@@ -382,7 +366,7 @@
   margin: 2.5em 0;
 }
 
-/* 图片 */
+/* 图片（通用可缩放图片与灯箱样式已抽离至 src/styles/image-lightbox.css） */
 .markdown-body figure {
   margin: 1.7em auto;
 }
@@ -390,43 +374,20 @@
 .markdown-body img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px; 
+  border-radius: 8px;
   margin: 1.5em auto;
   display: block;
   background-color: var(--accent);
 }
 
 .markdown-body a.zoomable-image {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0;
-  margin: 1.5em auto;
-  border-radius: 8px;
-  background: none;
-  cursor: zoom-in;
+  text-decoration: none;
+  background-color: transparent;
 }
 
-.markdown-body figure .zoomable-image,
-.markdown-body .zoomable-image img {
-  margin: 0 auto;
-}
-
-.markdown-body .zoomable-image img {
-  transition: box-shadow 0.2s var(--ease-standard), filter 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
-}
-
-.markdown-body .zoomable-image:hover img {
-  filter: saturate(1.03) contrast(1.02);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-2px);
-  }
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.12);
-}
-
-.markdown-body .zoomable-image:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 4px;
+.markdown-body a.zoomable-image:hover,
+.markdown-body a.zoomable-image:focus-visible {
+  background-color: transparent;
 }
 
 .markdown-body figure img {
@@ -439,169 +400,6 @@
   font-size: 0.88em;
   line-height: 1.5;
   text-align: center;
-}
-
-.image-lightbox {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 0.5rem;
-  overflow: hidden;
-  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
-  background: color-mix(in srgb, var(--background) 82%, black 18%);
-  backdrop-filter: blur(18px);
-  animation: overlay-in 0.2s var(--ease-standard) both;
-}
-
-.image-lightbox-stage {
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  touch-action: none;
-}
-
-.image-lightbox-stage.is-zoomed {
-  cursor: grab;
-}
-
-.image-lightbox-stage.is-grabbing {
-  cursor: grabbing;
-}
-
-.image-lightbox-img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  border-radius: 10px;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
-  transform-origin: center center;
-  transition: transform 0.16s var(--ease-standard);
-  cursor: zoom-in;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.image-lightbox-stage.is-zoomed .image-lightbox-img {
-  cursor: grab;
-}
-
-.image-lightbox-stage.is-grabbing .image-lightbox-img {
-  cursor: grabbing;
-  transition: none;
-}
-
-.image-lightbox-toolbar {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  max-width: 100%;
-  padding: 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24), inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
-  backdrop-filter: blur(14px);
-}
-
-.image-lightbox-btn {
-  width: 2.625rem;
-  height: 2.625rem;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  border-radius: 999px;
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--background) 84%, transparent);
-  cursor: pointer;
-  transition: background-color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard), color 0.2s var(--ease-standard), transform 0.2s var(--ease-standard), box-shadow 0.2s var(--ease-standard);
-}
-
-.image-lightbox-btn[data-feedback-surface] {
-  transition:
-    background-color var(--feedback-color-duration) var(--ease-standard),
-    border-color var(--feedback-color-duration) var(--ease-standard),
-    color var(--feedback-color-duration) var(--ease-standard),
-    transform var(--feedback-press-duration) var(--ease-standard),
-    box-shadow 0.2s var(--ease-standard);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .image-lightbox-btn[data-feedback-surface]:active:not(:disabled) {
-    transform: scale(var(--feedback-press-scale));
-  }
-}
-
-.image-lightbox-btn svg {
-  width: 1.08rem;
-  height: 1.08rem;
-}
-
-.image-lightbox-btn:hover,
-.image-lightbox-btn:focus-visible {
-  color: var(--action-tint-text);
-  background: var(--action-tint-bg);
-  border-color: var(--action-tint-border);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-1px);
-  }
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 12%, transparent);
-}
-
-.image-lightbox-btn[data-feedback-state="success"],
-.image-lightbox-btn[data-feedback-state="success"]:hover,
-.image-lightbox-btn[data-feedback-state="success"]:focus-visible,
-.image-lightbox-btn.is-success,
-.image-lightbox-btn.is-success:hover {
-  color: var(--success-text);
-  background: var(--success-bg);
-  border-color: var(--success-border);
-  box-shadow: none;
-}
-
-.image-lightbox-btn[data-feedback-state="failed"],
-.image-lightbox-btn[data-feedback-state="failed"]:hover,
-.image-lightbox-btn[data-feedback-state="failed"]:focus-visible,
-.image-lightbox-btn.is-failed,
-.image-lightbox-btn.is-failed:hover {
-  color: var(--danger-text);
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
-  box-shadow: none;
-}
-
-.image-lightbox-btn[data-feedback-state="success"] svg,
-.image-lightbox-btn[data-feedback-state="failed"] svg {
-  stroke-width: 2.25;
-}
-
-.image-lightbox-status {
-  min-height: 1.5em;
-  color: var(--foreground);
-  font: 500 0.875rem/1.5 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-@media (max-width: 31rem) {
-  .image-lightbox-toolbar {
-    width: min(100%, 16.5rem);
-    border-radius: 1.5rem;
-    gap: 0.25rem;
-  }
-
-  .image-lightbox-btn {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
 }
 
 /* GFM tables */
@@ -1142,8 +940,14 @@
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 56px;
-  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--code-bg) 78%, transparent) 58%, var(--code-bg) 100%);
+  height: 64px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--code-bg) 52%, transparent) 42%,
+    color-mix(in srgb, var(--code-bg) 88%, transparent) 78%,
+    var(--code-bg) 100%
+  );
   pointer-events: none;
   z-index: 3;
 }
@@ -1254,68 +1058,14 @@
   line-height: 1.4;
 }
 
-/* Callouts (提示块) */
+/* Callouts（通用纯平细边框样式已抽离至 src/styles/callout.css，此处仅控制文章流间距） */
 .markdown-body .callout {
-  --callout-accent: var(--primary);
-  --callout-background: var(--secondary);
-  --callout-title-color: var(--primary);
-  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
-  position: relative;
-  overflow: hidden;
-  padding: 1.15em 1.45em 1.2em;
   margin: 1.5em 0;
-  border: 1px solid color-mix(in srgb, var(--callout-accent) 26%, var(--border));
-  border-radius: 10px;
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--callout-accent) 14%, transparent), transparent 44%),
-    linear-gradient(180deg, color-mix(in srgb, var(--callout-background) 86%, var(--background)), var(--callout-background));
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.05), var(--callout-shadow);
 }
 
-.markdown-body .callout::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: linear-gradient(180deg, var(--callout-accent), color-mix(in srgb, var(--callout-accent) 45%, transparent));
-}
-
-.markdown-body .callout-title {
-  position: relative;
-  font-weight: 700;
-  margin-bottom: 0.5em;
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  color: var(--callout-title-color);
-  letter-spacing: 0.005em;
-  text-transform: none;
-}
-
-.markdown-body .callout-title::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 1.15em;
-  height: 1.15em;
-  background-color: currentColor;
-  -webkit-mask: var(--callout-icon) center / contain no-repeat;
-  mask: var(--callout-icon) center / contain no-repeat;
-}
-
-.markdown-body .callout-type-name {
-  font-size: 0.88em;
-}
-
-.markdown-body .callout-content {
-  position: relative;
-}
-
-.markdown-body .callout-content > :first-child {
+.markdown-body .callout[data-callout-lead='true'] {
   margin-top: 0;
-}
-
-.markdown-body .callout-content p:last-child {
-  margin-bottom: 0;
+  margin-bottom: 1.75em;
 }
 
 .markdown-body details:not(.callout) {
@@ -1361,102 +1111,6 @@
 
 .markdown-body details:not(.callout) > :last-child {
   margin-bottom: 1em;
-}
-
-.markdown-body details.callout {
-  padding: 0;
-}
-
-.markdown-body details.callout .callout-title {
-  margin-bottom: 0;
-  padding: 1em 1.5em;
-  cursor: pointer;
-  list-style: none;
-}
-
-.markdown-body details.callout .callout-title::-webkit-details-marker {
-  display: none;
-}
-
-.markdown-body details.callout .callout-title::marker {
-  content: "";
-}
-
-.markdown-body details.callout .callout-title::after {
-  content: "";
-  width: 0.45em;
-  height: 0.45em;
-  margin-left: auto;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translateY(-0.12em);
-  transition: transform 0.2s var(--ease-standard);
-}
-
-.markdown-body details.callout[open] .callout-title::after {
-  transform: rotate(225deg) translate(-0.05em, -0.05em);
-}
-
-.markdown-body details.callout .callout-content {
-  padding: 0 1.5em 1em;
-}
-
-.markdown-body .callout-note,
-.markdown-body .callout-info,
-.markdown-body .callout-todo {
-  --callout-accent: var(--primary);
-  --callout-background: var(--secondary);
-  --callout-title-color: var(--primary);
-}
-
-.markdown-body .callout-warning,
-.markdown-body .callout-caution,
-.markdown-body .callout-attention,
-.markdown-body .callout-question,
-.markdown-body .callout-help,
-.markdown-body .callout-faq {
-  --callout-accent: var(--callout-warning-border);
-  --callout-background: var(--callout-warning-bg);
-  --callout-title-color: var(--callout-warning-title);
-  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.6 3.5 2.3 18a1.6 1.6 0 0 0 1.4 2.4h16.6A1.6 1.6 0 0 0 21.7 18L13.4 3.5a1.6 1.6 0 0 0-2.8 0z'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
-}
-
-.markdown-body .callout-tip,
-.markdown-body .callout-success,
-.markdown-body .callout-check,
-.markdown-body .callout-done {
-  --callout-accent: var(--callout-tip-border);
-  --callout-background: var(--callout-tip-bg);
-  --callout-title-color: var(--callout-tip-title);
-  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 11.1V12a10 10 0 1 1-5.9-9.1'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E");
-}
-
-.markdown-body .callout-important,
-.markdown-body .callout-danger,
-.markdown-body .callout-error,
-.markdown-body .callout-fail,
-.markdown-body .callout-failure,
-.markdown-body .callout-missing,
-.markdown-body .callout-bug {
-  --callout-accent: var(--callout-important-border);
-  --callout-background: var(--callout-important-bg);
-  --callout-title-color: var(--callout-important-title);
-  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9L7.9 2z'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
-}
-
-.markdown-body .callout-example {
-  --callout-accent: var(--primary);
-  --callout-background: color-mix(in srgb, var(--primary) 9%, var(--background));
-  --callout-title-color: var(--primary);
-  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 6-6 6 6 6'/%3E%3Cpath d='m16 6 6 6-6 6'/%3E%3C/svg%3E");
-}
-
-.markdown-body .callout-quote,
-.markdown-body .callout-cite {
-  --callout-accent: var(--muted-foreground);
-  --callout-background: var(--surface);
-  --callout-title-color: var(--muted-foreground);
-  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
 }
 
 /* KaTeX 数学公式显示模式 - 居中并添加一些边距 */
@@ -1523,15 +1177,36 @@
 }
 
 .markdown-body [data-footnote-ref] {
-  margin-left: 0.08em;
-  font-size: 0.75em;
-  font-weight: 700;
+  margin-left: 0.2em;
+  margin-right: 0.14em;
+  font-size: 0.98em;
+  font-weight: 600;
+  font-style: normal;
+  color: var(--note-ref-color);
   text-decoration: none;
+  background-color: transparent;
+}
+
+.markdown-body [data-footnote-ref]:hover,
+.markdown-body [data-footnote-ref]:focus-visible {
+  color: var(--primary-hover);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.18em;
+  background-color: transparent;
 }
 
 .markdown-body [data-footnote-backref] {
-  color: var(--primary);
+  color: var(--content-link-color);
   text-decoration: none;
+  background-color: transparent;
+}
+
+.markdown-body [data-footnote-backref]:hover,
+.markdown-body [data-footnote-backref]:focus-visible {
+  color: var(--content-link-hover);
+  text-decoration: none;
+  background-color: var(--content-link-hover-bg);
 }
 
 /* 标题锚点链接 */
@@ -1540,7 +1215,14 @@
   margin-left: 0.5em;
   color: var(--primary);
   text-decoration: none;
+  background-color: transparent;
   transition: opacity 0.2s var(--ease-standard);
+}
+
+.markdown-body .anchor-heading-link:hover,
+.markdown-body .anchor-heading-link:focus-visible {
+  text-decoration: none;
+  background-color: transparent;
 }
 
 /* 鼠标悬停在标题上时显示锚点链接 */
@@ -1618,6 +1300,15 @@
   color: var(--foreground);
   font-size: 0.85rem;
   font-weight: 600;
+  text-decoration: none;
+  transition: border-color 200ms var(--ease-standard), background-color 200ms var(--ease-standard), color 200ms var(--ease-standard);
+}
+
+.markdown-body .markdown-embed-action:hover,
+.markdown-body .markdown-embed-action:focus-visible {
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+  background: var(--action-tint-bg);
+  color: var(--action-tint-text);
   text-decoration: none;
 }
 

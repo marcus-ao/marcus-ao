@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { compiler } from '@/lib/content/cache';
+import { PROJECT_ROOT } from '@/lib/config/paths';
+import { compiler, getCompilerTrackedFiles } from '@/lib/content/cache';
 import { parseSource } from '@/lib/content/source';
 import { markdownToHtml, sampleResolver } from '../fixtures/compiler';
+import { fixture } from '../fixtures/site';
 
 test('索引包含行内与块公式原式，跳过普通代码围栏和手写 pre', async () => {
   const { text } = await markdownToHtml([
@@ -106,4 +108,110 @@ test('同行出现空括号或未闭合括号时，WikiLink 转义与真实目�
   assert.match(contentHtml, /Empty \[\[\]\] and escaped \[\[test\]\] and real <a href="\/blog\/test">test<\/a>/);
   assert.match(contentHtml, /Unclosed \[\[a\|b and escaped \[\[test\]\] and real <a href="\/blog\/test">显示<\/a>/);
   assert.match(contentHtml, /<strong>粗体<\/strong><\/a> and escaped \[\[test\]\] and real <a href="\/blog\/test">test<\/a>/);
+});
+
+test('编译器缓存指纹纳入 content-link 等共享依赖，未改命中、变更失效且冷暖构建产物一致', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'compiler-fingerprint-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  // 1) 静态完备性：扫描参与正文编译的 src/lib/content/*.ts 所引用的共享模块，确保全部纳入指纹追踪。
+  const tracked = new Set(await getCompilerTrackedFiles(root));
+  assert.ok(tracked.has(join(PROJECT_ROOT, 'src/lib/utils/content-link.ts')), '缓存指纹必须追踪 src/lib/utils/content-link.ts');
+  const contentDir = join(PROJECT_ROOT, 'src/lib/content');
+  const compileModules = [
+    'markdown.ts', 'structure.ts', 'wiki.ts', 'code-blocks.ts',
+    'code-highlight.ts', 'code-labels.ts', 'embeds.ts', 'model.ts', 'source.ts',
+  ];
+  for (const name of compileModules) {
+    const code = await readFile(join(contentDir, name), 'utf8');
+    for (const match of code.matchAll(/from\s+['"]@\/(lib\/[^'"]+)['"]/g)) {
+      const dep = join(PROJECT_ROOT, 'src', match[1]! + '.ts');
+      if (dep.endsWith('/paths.ts')) continue;
+      assert.ok(tracked.has(dep), `${name} 引入的共享编译依赖未纳入缓存指纹: ${dep}`);
+    }
+  }
+
+  // 2) 真实命中、失效与冷暖一致验证。
+  const ruleFile = join(root, 'mock-shared-rule.ts');
+  await writeFile(ruleFile, 'export const version = 1;\n');
+  const source = parseSource('blog/cache-check.md', [
+    '---',
+    'status: published',
+    'title: Cache Check',
+    'date: 2025-02-01',
+    '---',
+    '',
+    '## Reference',
+    '',
+    '[Sample Paper](https://paper.example.org/pdf/1706.03762)',
+  ].join('\n'))!;
+
+  const cold1 = await compiler(root, join(root, 'build/content'), [source], { extraFingerprintFiles: [ruleFile] });
+  const firstResult = await cold1.render(source, sampleResolver);
+  assert.equal(cold1.compiled(), 1);
+
+  // 未改内容与规则：热缓存应完整命中（compiled === 0）且输出与冷构建一致。
+  const warmHit = await compiler(root, join(root, 'next-hit'), [source], { extraFingerprintFiles: [ruleFile] });
+  const hitResult = await warmHit.render(source, sampleResolver);
+  assert.equal(warmHit.compiled(), 0);
+  assert.deepEqual(hitResult, firstResult);
+
+  // 仅修改共享编译依赖：热缓存自动失效并重新编译。
+  await writeFile(ruleFile, 'export const version = 2;\n');
+  const afterRuleChange = await compiler(root, join(root, 'next-miss'), [source], { extraFingerprintFiles: [ruleFile] });
+  const missResult = await afterRuleChange.render(source, sampleResolver);
+  assert.equal(afterRuleChange.compiled(), 1);
+  assert.deepEqual(missResult, firstResult);
+
+  // 禁用缓存（BLOG_NO_CACHE=1）的冷构建与热缓存输出逐字段一致。
+  const prevNoCache = process.env.BLOG_NO_CACHE;
+  process.env.BLOG_NO_CACHE = '1';
+  try {
+    const noCache = await compiler(root, join(root, 'next-cold'), [source], { extraFingerprintFiles: [ruleFile] });
+    const coldResult = await noCache.render(source, sampleResolver);
+    assert.equal(noCache.compiled(), 1);
+    assert.deepEqual(coldResult, firstResult);
+  } finally {
+    if (prevNoCache === undefined) delete process.env.BLOG_NO_CACHE;
+    else process.env.BLOG_NO_CACHE = prevNoCache;
+  }
+});
+
+test('同页与跨页锚点指向 Reference 章节中的段落/分组 ID 可完整通过全流程构建', async t => {
+  const site = await fixture(t);
+  await site.put(
+    'content/blog/ref-target.md',
+    [
+      '---',
+      'status: published',
+      'title: Ref Anchor Target',
+      'date: 2025-03-01',
+      '---',
+      '',
+      '同页跳至 [参考条目](#target-item) 与 [分组参考](#target-group)。',
+      '',
+      '## Reference',
+      '',
+      '<p id="target-item"><a href="https://ref.example.org/a">目标一</a></p>',
+      '',
+      '<p id="target-group">[1]:<br><a href="https://ref.example.org/b">目标二</a></p>',
+    ].join('\n'),
+  );
+  await site.put(
+    'content/blog/ref-caller.md',
+    [
+      '---',
+      'status: published',
+      'title: Ref Anchor Caller',
+      'date: 2025-03-02',
+      '---',
+      '',
+      '跨页跳至 [目标参考](/blog/ref-target#target-item) 与 [目标分组](/blog/ref-target#target-group)。',
+    ].join('\n'),
+  );
+  const built = await site.build(true);
+  const callerHash = built.manifest.bodies['blog/ref-caller']!;
+  const callerBody = JSON.parse(await site.text(`build/content/bodies/${callerHash}.json`)) as { contentHtml: string };
+  assert.ok(callerBody.contentHtml.includes('href="/blog/ref-target#user-content-target-item"'));
+  assert.ok(callerBody.contentHtml.includes('href="/blog/ref-target#user-content-target-group"'));
 });

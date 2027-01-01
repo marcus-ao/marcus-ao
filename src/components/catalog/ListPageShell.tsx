@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 import Link from 'next/link';
 import BackToTop from '@/components/layout/BackToTop';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/page-container';
+import { cn } from '@/lib/utils/cn';
 import ListScrollManager from './ListScrollManager';
 
 type ListPageShellProps = {
@@ -27,7 +29,7 @@ export default function ListPageShell({
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto mt-2 w-full max-w-5xl flex-1 box-border px-5 compact:mt-6 compact:px-[15px] narrow:mt-5 narrow:px-2.5"
+        className={cn(PAGE_CONTAINER_CLASS, 'mt-2 flex-1 compact:mt-6 narrow:mt-5')}
         lang={locale}
       >
         <div className="mb-6 flex w-full flex-wrap items-baseline justify-between gap-x-4 text-left">
@@ -47,7 +49,7 @@ export default function ListPageShell({
       <ListScrollManager />
       <BackToTop label={backToTopLabel} locale={locale} />
 
-      <footer lang={locale} className="mx-auto mt-7 w-full max-w-5xl box-border px-5 pb-6 text-center compact:px-[15px] compact:pb-[calc(5.75rem+env(safe-area-inset-bottom))] narrow:px-2.5">
+      <footer lang={locale} className={cn(PAGE_CONTAINER_CLASS, 'mt-7 pb-6 text-center compact:pb-[calc(5.75rem+env(safe-area-inset-bottom))]')}>
         <div className="w-full border-t border-border pt-5 text-center">
           <p className="m-0 p-0 text-[0.9rem] text-muted-foreground narrow:text-[0.8rem]">
             {footerText}

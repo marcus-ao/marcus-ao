@@ -148,7 +148,7 @@ export async function readArticle(page: Page) {
   const dialog = page.locator('dialog.image-lightbox[open]');
   await dialog.locator('img').evaluate(img => (img as HTMLImageElement).decode());
   await expectFocused(dialog.getByRole('button', { name: '关闭' }));
-  // 两指保持间距向右移动。先送第一指会暂时触及最小倍率，第二指到达后必须回到原比例。
+  // 两指保持间距向右移动。双指平移不改变原始比例。
   await dialog.locator('.image-lightbox-stage').evaluate(stage => {
     const events: [string, number, number][] = [
       ['down', 1, 100], ['down', 2, 180], ['move', 1, 120], ['move', 2, 200], ['up', 1, 120], ['up', 2, 200],
@@ -157,10 +157,44 @@ export async function readArticle(page: Page) {
       stage.dispatchEvent(new PointerEvent('pointer' + type, { pointerType: 'touch', pointerId, clientX, clientY: 120 }));
     }
   });
+  const zoomOutBtn = dialog.getByRole('button', { name: '缩小', exact: true });
+  const zoomInBtn = dialog.getByRole('button', { name: '放大', exact: true });
+  const rotateBtn = dialog.getByRole('button', { name: '顺时针旋转 90°', exact: true });
+  const resetBtn = dialog.getByRole('button', { name: '还原视图', exact: true });
+
+  assert.equal(await zoomOutBtn.getAttribute('title'), 'Zoom out');
+  assert.equal(await zoomInBtn.getAttribute('title'), 'Zoom in');
+  assert.equal(await rotateBtn.getAttribute('title'), 'Rotate 90° clockwise');
+  assert.equal(await resetBtn.getAttribute('title'), 'Reset view');
+  assert.equal(await page.locator('[data-slot="scroll-to-top"]').getAttribute('title'), 'Back to top');
+
   assert.equal(await dialog.getByRole('status').textContent(), '100% · 0°');
-  await dialog.getByRole('button', { name: '旋转', exact: true }).click();
+  assert.ok(await resetBtn.isDisabled(), '初始适配视图下应禁用还原视图按钮');
+  assert.ok(!await zoomOutBtn.isDisabled(), '100% 状态下应允许继续缩小');
+
+  // 验证 100% -> 75% -> 50% -> 25% 下限禁用，再逐步回升至 100% 并自动禁用还原视图。
+  await zoomOutBtn.click();
+  assert.equal(await dialog.getByRole('status').textContent(), '75% · 0°');
+  assert.ok(!await resetBtn.isDisabled(), '缩放偏离初始视图后应启用还原视图按钮');
+  await zoomOutBtn.click();
+  assert.equal(await dialog.getByRole('status').textContent(), '50% · 0°');
+  await zoomOutBtn.click();
+  assert.equal(await dialog.getByRole('status').textContent(), '25% · 0°');
+  assert.ok(await zoomOutBtn.isDisabled(), '到达 25% 下限后应禁用缩小按钮');
+  await zoomInBtn.click();
+  assert.equal(await dialog.getByRole('status').textContent(), '50% · 0°');
+  await resetBtn.click();
+  assert.equal(await dialog.getByRole('status').textContent(), '100% · 0°');
+  assert.ok(await resetBtn.isDisabled(), '点击还原视图后应重新禁用还原按钮');
+
+  // 验证旋转 90° + 放大 + 单击图片回到 100% 但保留 90°，再点还原视图同时复原角度与比例。
+  await rotateBtn.click();
   assert.equal(await dialog.getByRole('status').textContent(), '100% · 90°');
-  await dialog.getByRole('button', { name: '还原', exact: true }).click();
+  await zoomInBtn.click();
+  assert.equal(await dialog.getByRole('status').textContent(), '150% · 90°');
+  await dialog.locator('.image-lightbox-img').click();
+  assert.equal(await dialog.getByRole('status').textContent(), '100% · 90°');
+  await resetBtn.click();
   assert.equal(await dialog.getByRole('status').textContent(), '100% · 0°');
   await dialog.getByRole('button', { name: '复制图片', exact: true }).click();
   await dialog.getByText('复制失败', { exact: true }).waitFor();
@@ -208,9 +242,9 @@ export async function readArticle(page: Page) {
   await dialog.locator('img').evaluate(img => (img as HTMLImageElement).decode());
   assert.equal(await dialog.locator('img').getAttribute('crossorigin'), 'anonymous');
   assert.ok(await dialog.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth === 64));
-  await dialog.getByRole('button', { name: '旋转', exact: true }).click();
+  await dialog.getByRole('button', { name: '顺时针旋转 90°', exact: true }).click();
   assert.equal(await dialog.getByRole('status').textContent(), '100% · 90°');
-  await dialog.getByRole('button', { name: '还原', exact: true }).click();
+  await dialog.getByRole('button', { name: '还原视图', exact: true }).click();
   assert.equal(await dialog.getByRole('status').textContent(), '100% · 0°');
   await dialog.getByRole('button', { name: '复制图片', exact: true }).click();
   await dialog.getByText('已复制图片', { exact: true }).waitFor();
@@ -233,6 +267,14 @@ export async function readArticle(page: Page) {
   await page.setViewportSize({ width: 320, height: 680 });
 
   const toc = page.locator('[data-slot="toc-mobile"]');
+  // 验证移动端目录位于文章标题/元信息/标签之后、正文之前。
+  const mobileOrderOk = await page.evaluate(() => {
+    const header = document.querySelector('[data-slot="article-header"]')?.getBoundingClientRect();
+    const mobileToc = document.querySelector('[data-slot="toc-mobile"]')?.getBoundingClientRect();
+    const body = document.querySelector('[data-slot="markdown-body"]')?.getBoundingClientRect();
+    return Boolean(header && mobileToc && body && mobileToc.top >= header.bottom - 1 && body.top >= mobileToc.bottom - 1);
+  });
+  assert.ok(mobileOrderOk, '移动端目录应位于文章页头下方、正文上方');
   await toc.locator('summary').click();
   const destination = toc.locator('a').nth(2);
   const id = await destination.evaluate(a => decodeURIComponent((a as HTMLAnchorElement).hash.slice(1)));
@@ -541,11 +583,11 @@ export async function codeBlockExperience(page: Page, theme: 'light' | 'dark') {
         errBd: 'rgb(95, 45, 52)',
       };
   assert.equal((await dockerCopyBtn.textContent() ?? '').trim(), '', '复制按钮应为纯图标，不渲染可见文本');
-  assert.equal(await dockerCopyBtn.getAttribute('title'), '复制', '复制按钮应具备悬停提示 title');
+  assert.equal(await dockerCopyBtn.getAttribute('title'), 'Copy', '全站小组件悬浮提示应统一为英文 Copy');
   await page.evaluate(() => { (window as ArticleTestWindow).allowCopy = false; });
   await dockerCopyBtn.click();
   await dockerCompact.locator('.code-block-copy-button.is-failed').waitFor();
-  assert.equal(await dockerCopyBtn.getAttribute('title'), '复制失败');
+  assert.equal(await dockerCopyBtn.getAttribute('title'), 'Copy failed');
   assert.equal(await dockerCopyBtn.getAttribute('data-feedback-state'), 'failed');
   await page.waitForFunction(pal => {
     const btn = document.querySelectorAll<HTMLElement>('.code-block.is-compact')[2]?.querySelector<HTMLElement>('.code-block-copy-button');
@@ -558,7 +600,7 @@ export async function codeBlockExperience(page: Page, theme: 'light' | 'dark') {
   await dockerCopyBtn.click();
   await dockerCompact.locator('.code-block-copy-button.is-copied').waitFor();
   assert.equal((await dockerCopyBtn.textContent() ?? '').trim(), '', '复制成功后仍只展示勾图标，不渲染文本');
-  assert.equal(await dockerCopyBtn.getAttribute('title'), '已复制');
+  assert.equal(await dockerCopyBtn.getAttribute('title'), 'Copied');
   assert.equal(await dockerCopyBtn.getAttribute('data-feedback-state'), 'success');
   await page.waitForFunction(pal => {
     const btn = document.querySelectorAll<HTMLElement>('.code-block.is-compact')[2]?.querySelector<HTMLElement>('.code-block-copy-button');
@@ -604,6 +646,252 @@ export async function codeBlockExperience(page: Page, theme: 'light' | 'dark') {
   // 2) 桌面 1280px 长代码（Transformer 211 行）：折叠无嵌套纵滚、键盘上下键交给页面而非内滚 pre、亮暗悬停对比度、宽行号对齐与展开收起。
   await page.goto(TRANSFORMER_ARTICLE);
   await waitTheme();
+  // 验证加粗链接保留下划线、正确继承链接色、悬停荧光笔生效；开篇导语 Callout 上下留白对称；参考文献彻底无下划线。
+  const boldLink = page.locator('[data-slot="markdown-body"] a[href*="arxiv.org/abs/1706.03762"]').first();
+  const boldLinkColorCheck = await boldLink.evaluate(link => {
+    const strong = link.querySelector<HTMLElement>('strong');
+    const body = document.querySelector<HTMLElement>('[data-slot="markdown-body"]');
+    if (!strong || !body) return null;
+    const linkCs = getComputedStyle(link);
+    return {
+      linkColor: linkCs.color,
+      strongColor: getComputedStyle(strong).color,
+      bodyColor: getComputedStyle(body).color,
+      decorationLine: linkCs.textDecorationLine,
+      restBgSize: linkCs.backgroundSize,
+      strongWeight: getComputedStyle(strong).fontWeight,
+    };
+  });
+  assert.ok(boldLinkColorCheck, '未找到 Transformer 中的加粗论文链接');
+  assert.equal(boldLinkColorCheck.decorationLine, 'underline', '正文行内链接应保留细下划线');
+  assert.equal(boldLinkColorCheck.strongColor, boldLinkColorCheck.linkColor, '加粗链接内的 strong 应继承链接色');
+  assert.notEqual(boldLinkColorCheck.strongColor, boldLinkColorCheck.bodyColor, '加粗链接色不应与普通正文黑色一致');
+  assert.match(boldLinkColorCheck.restBgSize, /(?:^|\s)0(?:%|px)(?:$|\s)/, '常态行内链接底部荧光笔高度应为 0: ' + boldLinkColorCheck.restBgSize);
+  await boldLink.hover();
+  const hoverLinkAudit = await boldLink.evaluate(link => {
+    const strong = link.querySelector<HTMLElement>('strong');
+    return {
+      bgSize: getComputedStyle(link).backgroundSize,
+      strongWeight: strong ? getComputedStyle(strong).fontWeight : '',
+    };
+  });
+  assert.notEqual(hoverLinkAudit.bgSize, boldLinkColorCheck.restBgSize, '悬停行内链接应展开底部荧光笔底色');
+  assert.equal(hoverLinkAudit.strongWeight, boldLinkColorCheck.strongWeight, '悬停行内链接不应引起字重变化');
+
+  // 验证 Transformer 开篇导语 Callout 末段下边距归零、上下视觉留白对称。
+  const calloutSymmetry = await page.evaluate(() => {
+    const box = document.querySelector<HTMLElement>('.callout[data-callout-lead="true"]');
+    const lastP = box?.querySelector<HTMLElement>('.callout-content p:last-child');
+    if (!box || !lastP) return null;
+    const boxRect = box.getBoundingClientRect();
+    const pRect = lastP.getBoundingClientRect();
+    return {
+      lastPMarginBottom: parseFloat(getComputedStyle(lastP).marginBottom),
+      topGap: pRect.top - boxRect.top,
+      bottomGap: boxRect.bottom - pRect.bottom,
+    };
+  });
+  assert.ok(calloutSymmetry, '未找到 Transformer 开篇导语 Callout');
+  assert.equal(calloutSymmetry.lastPMarginBottom, 0, 'Callout 末段 margin-bottom 应为 0，不能被通用段落规则覆盖');
+  assert.ok(
+    Math.abs(calloutSymmetry.topGap - calloutSymmetry.bottomGap) <= 2,
+    `Callout 上下留白不对称: top=${calloutSymmetry.topGap.toFixed(1)}px, bottom=${calloutSymmetry.bottomGap.toFixed(1)}px`,
+  );
+
+  // 验证文末参考文献列表真实计算样式（常态/悬停/键盘聚焦均彻底无下划线，保留行分隔线）与几何尺寸。
+  const firstRefLink = page.locator('a.content-link--reference').first();
+  const refAudit = await page.evaluate(() => {
+    const list = document.querySelector<HTMLUListElement>('ul.content-reference-list');
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a.content-link--reference')];
+    const attachment = document.querySelector<HTMLAnchorElement>('a.content-link--attachment');
+    if (!list || !links.length) return null;
+    const listCs = getComputedStyle(list);
+    const first = links[0]!;
+    const last = links[links.length - 1]!;
+    const title = first.querySelector<HTMLElement>('.content-link-title')!;
+    const source = first.querySelector<HTMLElement>('.content-link-source')!;
+    return {
+      count: links.length,
+      listStyleType: listCs.listStyleType,
+      listPaddingLeft: parseFloat(listCs.paddingLeft),
+      firstItemMarginBottom: parseFloat(getComputedStyle(first.parentElement!).marginBottom),
+      firstItemDividerWidth: parseFloat(getComputedStyle(first.parentElement!).borderBottomWidth),
+      rowMinHeight: parseFloat(getComputedStyle(first).minHeight),
+      rowHeight: first.getBoundingClientRect().height,
+      totalSpan: last.getBoundingClientRect().bottom - first.getBoundingClientRect().top,
+      restLinkDecoration: getComputedStyle(first).textDecorationLine,
+      restTitleDecoration: getComputedStyle(title).textDecorationLine,
+      titleFontSize: parseFloat(getComputedStyle(title).fontSize),
+      sourceFontSize: parseFloat(getComputedStyle(source).fontSize),
+      sources: links.map(a => a.querySelector('.content-link-source')?.textContent ?? ''),
+      attachmentHref: attachment?.getAttribute('href') ?? '',
+      attachmentFileType: attachment?.getAttribute('data-file-type') ?? null,
+    };
+  });
+  assert.ok(refAudit, '未找到 Transformer 参考文献列表');
+  assert.equal(refAudit.count, 5);
+  assert.equal(refAudit.listStyleType, 'none', '参考文献列表不应显示圆点项目符号');
+  assert.equal(refAudit.listPaddingLeft, 0, '参考文献列表左内边距被 .markdown-body ul 覆盖');
+  assert.equal(refAudit.firstItemMarginBottom, 0, '参考文献条目底部不应被 .markdown-body li 附加多余间距');
+  assert.ok(refAudit.firstItemDividerWidth >= 1, '参考文献行间淡分隔线应保留');
+  assert.equal(refAudit.restLinkDecoration, 'none', '参考文献链接常态不应有下划线');
+  assert.equal(refAudit.restTitleDecoration, 'none', '参考文献标题常态不应有下划线');
+  assert.ok(refAudit.rowMinHeight >= 46 && refAudit.rowHeight >= 46, `参考文献单行高度不足 46px: ${refAudit.rowHeight}`);
+  assert.ok(Math.abs(refAudit.titleFontSize - 16) <= 1, `参考文献标题字号偏离 16px: ${refAudit.titleFontSize}`);
+  assert.ok(Math.abs(refAudit.sourceFontSize - 13) <= 1, `参考文献来源字号偏离 13px: ${refAudit.sourceFontSize}`);
+  assert.deepEqual(refAudit.sources, ['arxiv.org', 'datacamp.com', 'jalammar.github.io', 'datacamp.com', 'openai.com']);
+  assert.match(refAudit.attachmentHref, /transformer-colab\.pdf/);
+  assert.equal(refAudit.attachmentFileType, null, 'Colab.pdf 已含 .pdf 后缀不应重复展示 PDF 标记');
+
+  // 悬停与键盘聚焦下参考文献 a 与 .content-link-title 均不得重新出现下划线。
+  await firstRefLink.hover();
+  const refHoverDec = await firstRefLink.evaluate(el => ({
+    linkDec: getComputedStyle(el).textDecorationLine,
+    titleDec: getComputedStyle(el.querySelector('.content-link-title')!).textDecorationLine,
+  }));
+  assert.equal(refHoverDec.linkDec, 'none', '悬停态参考文献链接不得出现下划线');
+  assert.equal(refHoverDec.titleDec, 'none', '悬停态参考文献标题不得出现下划线');
+  await firstRefLink.focus();
+  const refFocusDec = await firstRefLink.evaluate(el => ({
+    linkDec: getComputedStyle(el).textDecorationLine,
+    titleDec: getComputedStyle(el.querySelector('.content-link-title')!).textDecorationLine,
+  }));
+  assert.equal(refFocusDec.linkDec, 'none', '聚焦态参考文献链接不得出现下划线');
+  assert.equal(refFocusDec.titleDec, 'none', '聚焦态参考文献标题不得出现下划线');
+
+  // 验证 <= 480px 窄屏有来源文献统一为标题左上、来源另起一行靠右下角，481px 恢复同排左右且折行来源仍靠右。
+  const checkReferenceSourceRightAligned = async (expectAllStacked: boolean, label: string) => {
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const result = await page.evaluate(allStacked => {
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('a.content-link--reference')];
+      const failures: string[] = [];
+      for (const link of links) {
+        const title = link.querySelector<HTMLElement>('.content-link-title');
+        const source = link.querySelector<HTMLElement>('.content-link-source');
+        if (!title) continue;
+        const linkRect = link.getBoundingClientRect();
+        const linkCs = getComputedStyle(link);
+        const contentLeft = linkRect.left + parseFloat(linkCs.paddingLeft);
+        const contentRight = linkRect.right - parseFloat(linkCs.paddingRight);
+
+        const titleRange = document.createRange();
+        titleRange.selectNodeContents(title);
+        const titleRects = [...titleRange.getClientRects()].filter(r => r.width > 0 && r.height > 0);
+        const firstTitleRect = titleRects[0];
+        if (!firstTitleRect || Math.abs(firstTitleRect.left - contentLeft) > 2) {
+          failures.push(`title-not-left:${title.textContent?.slice(0, 20)}`);
+        }
+
+        if (!source) continue;
+        const sourceRange = document.createRange();
+        sourceRange.selectNodeContents(source);
+        const sourceRects = [...sourceRange.getClientRects()].filter(r => r.width > 0 && r.height > 0);
+        const firstSourceRect = sourceRects[0];
+        const lastSourceRect = sourceRects.at(-1);
+        if (!firstSourceRect || !lastSourceRect) {
+          failures.push(`missing-source-rects:${source.textContent}`);
+          continue;
+        }
+        const titleBottom = titleRects.at(-1)!.bottom;
+        if (allStacked && firstSourceRect.top < titleBottom - 1) {
+          failures.push(`source-not-below-title:${source.textContent}`);
+        }
+        if (Math.abs(lastSourceRect.right - contentRight) > 2) {
+          failures.push(
+            `source-last-line-not-right:${source.textContent}(lastRight=${lastSourceRect.right.toFixed(1)},contentRight=${contentRight.toFixed(1)})`,
+          );
+        }
+      }
+      return failures;
+    }, expectAllStacked);
+    assert.deepEqual(result, [], `${label} 参考文献标题左对齐或来源域名右对齐校验失败`);
+  };
+
+  for (const vpWidth of [320, 390, 428, 480] as const) {
+    await page.setViewportSize({ width: vpWidth, height: 800 });
+    await checkReferenceSourceRightAligned(true, `${vpWidth}px`);
+  }
+  await page.setViewportSize({ width: 481, height: 800 });
+  await checkReferenceSourceRightAligned(false, '481px');
+  const wide481Check = await page.evaluate(() => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a.content-link--reference')];
+    const first = links[0];
+    const firstTitle = first?.querySelector<HTMLElement>('.content-link-title');
+    const firstSource = first?.querySelector<HTMLElement>('.content-link-source');
+    const wrappedSources = links.filter(link => {
+      const t = link.querySelector<HTMLElement>('.content-link-title');
+      const s = link.querySelector<HTMLElement>('.content-link-source');
+      return Boolean(t && s && s.getBoundingClientRect().top >= t.getBoundingClientRect().bottom - 1);
+    });
+    return {
+      shortRowInline: Boolean(firstTitle && firstSource && firstSource.getBoundingClientRect().left > firstTitle.getBoundingClientRect().left + 40),
+      wrappedCount: wrappedSources.length,
+    };
+  });
+  assert.ok(wide481Check.shortRowInline, '481px 宽于窄屏断点后，短标题文献应恢复标题居左、来源居右排布');
+  assert.ok(wide481Check.wrappedCount >= 1, '481px 下应存在因空间不足自然换行的来源并由上方 Range 校验其靠右');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await checkReferenceSourceRightAligned(false, '1280px');
+
+  // 验证计算图长域名（simple-english-machine-learning.readthedocs.io）在 320px 且根字号放大至 16/18/20px 时均零溢出且末行靠右。
+  await page.goto(GRAPH_ARTICLE);
+  await waitTheme();
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const rootPx of [16, 18, 20] as const) {
+    await page.evaluate(px => { document.documentElement.style.fontSize = `${px}px`; }, rootPx);
+    await checkReferenceSourceRightAligned(true, `计算图 320px/${rootPx}px`);
+    const overflowAudit = await page.evaluate(() => {
+      const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+      const sources = [...document.querySelectorAll<HTMLElement>('a.content-link--reference .content-link-source')];
+      const maxSourceRight = Math.max(0, ...sources.map(el => el.getBoundingClientRect().right));
+      const anySourceInternalOverflow = sources.some(el => el.scrollWidth > el.clientWidth + 1);
+      const rawLink = document.querySelector<HTMLAnchorElement>('a.content-link--reference.content-link--raw');
+      const rawTitle = rawLink?.querySelector<HTMLElement>('.content-link-title') ?? null;
+      const rawHasSource = Boolean(rawLink?.querySelector('.content-link-source'));
+      const rawTitleLeftAligned = Boolean(rawLink && rawTitle && Math.abs(
+        rawTitle.getBoundingClientRect().left - (rawLink.getBoundingClientRect().left + parseFloat(getComputedStyle(rawLink).paddingLeft)),
+      ) <= 1.5);
+      return {
+        docOverflow,
+        maxSourceRight,
+        innerWidth: window.innerWidth,
+        anySourceInternalOverflow,
+        rawTitleRight: rawTitle ? rawTitle.getBoundingClientRect().right : 0,
+        rawHasSource,
+        rawTitleLeftAligned,
+      };
+    });
+    assert.ok(overflowAudit.docOverflow <= 0, `320px 根字号 ${rootPx}px 出现整页横向溢出: ${overflowAudit.docOverflow}px`);
+    assert.ok(
+      overflowAudit.maxSourceRight <= overflowAudit.innerWidth + 1 && !overflowAudit.anySourceInternalOverflow,
+      `320px 根字号 ${rootPx}px 长来源域名溢出容器`,
+    );
+    assert.ok(
+      overflowAudit.rawTitleRight <= overflowAudit.innerWidth + 1 && !overflowAudit.rawHasSource && overflowAudit.rawTitleLeftAligned,
+      '原始地址兜底应保持左对齐、不溢出且不预留空来源',
+    );
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(TRANSFORMER_ARTICLE);
+  await waitTheme();
+
+  for (const [vpWidth, expectDesktopToc] of [[1024, false], [1025, true], [1280, true]] as const) {
+    await page.setViewportSize({ width: vpWidth, height: 800 });
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth);
+    const desktopVisible = await page.locator('[data-slot="toc-desktop"]').isVisible();
+    const mobileVisible = await page.locator('[data-slot="toc-mobile"]').isVisible();
+    assert.equal(desktopVisible, expectDesktopToc, `${vpWidth}px 下桌面目录可见性不符合预期`);
+    assert.equal(mobileVisible, !expectDesktopToc, `${vpWidth}px 下折叠目录可见性不符合预期`);
+    // 验证顶栏 Home 导航与文章主标题左边界严格对齐。
+    const alignDelta = await page.evaluate(() => {
+      const homeLink = document.querySelector<HTMLElement>('header nav a[href="/"]');
+      const title = document.querySelector<HTMLElement>('[data-slot="article-header"] h1');
+      if (!homeLink || !title) return Number.POSITIVE_INFINITY;
+      return Math.abs(homeLink.getBoundingClientRect().left - title.getBoundingClientRect().left);
+    });
+    assert.ok(alignDelta <= 1, `${vpWidth}px 下顶栏导航与文章标题未左对齐，偏差 ${alignDelta.toFixed(1)}px`);
+  }
   const longBlock = page.locator('.code-block.is-long.is-ready.is-collapsible').first();
   const expandBtn = longBlock.locator('.code-block-expand-button');
   const longPre = longBlock.locator('pre');

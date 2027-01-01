@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { chromium } from 'playwright';
+import { extractPublicLinkSearchTerms } from '@/lib/utils/content-link';
 import { writePagefindIndex } from '@/lib/search/pagefind-index';
 import { fixture } from '../fixtures/site';
 
@@ -51,6 +52,33 @@ test('真实 Pagefind 构建生成单一 zh-cn 单库索引，中英文混检精
     ].join('\n'),
   );
   await put(
+    'content/blog/ref-search-sample.md',
+    [
+      '---',
+      'status: published',
+      'title: Attention & Optimization References',
+      'description: Offline reference search test fixture.',
+      'date: 2024-03-06',
+      'locale: zh-CN',
+      'tags: [AI]',
+      '---',
+      '',
+      '正文介绍注意力机制与优化方法。',
+      '',
+      '## Reference',
+      '',
+      '[The Illustrated Transformer](https://jalammar.example.org/illustrated-transformer/)',
+      '',
+      '[Attention Paper](https://arxiv.example.org/pdf/1706.03762?token=SIGNED_SECRET_TOKEN#private-frag)',
+      '',
+      '[DataCamp Guide](https://www.datacamp.example/tutorial/transformer)',
+      '',
+      '[Optimization Survey](https://arxiv.example.org/abs/1906.06821)',
+      '',
+      '[https://openmlsys.github.io/appendix/gradient_descent.html](https://openmlsys.github.io/appendix/gradient_descent.html)',
+    ].join('\n'),
+  );
+  await put(
     'content/blog/secret-draft.md',
     [
       '---',
@@ -72,10 +100,10 @@ test('真实 Pagefind 构建生成单一 zh-cn 单库索引，中英文混检精
     languages: Record<string, { page_count: number }>;
   };
   assert.deepEqual(Object.keys(entry.languages), ['zh-cn']);
-  assert.equal(entry.languages['zh-cn']?.page_count, 5);
+  assert.equal(entry.languages['zh-cn']?.page_count, 6);
 
   const defaults = JSON.parse(await text('build/content/search-defaults.json')) as Array<{ href: string }>;
-  assert.equal(defaults.length, 5);
+  assert.equal(defaults.length, 6);
   assert.ok(!JSON.stringify(defaults).includes('SECRET_DRAFT_TOKEN_9981'));
 
   // 启动极简本地静态 HTTP 服务并通过真实浏览器加载 /pagefind/pagefind.js 执行中英文混检。
@@ -136,6 +164,13 @@ test('真实 Pagefind 构建生成单一 zh-cn 单库索引，中英文混检精
       ['committee', '五人委员会'],
       ['draft', 'SECRET_DRAFT_TOKEN_9981'],
       ['retracted', 'DRAFT_ONLY'],
+      ['arxiv1706', '1706.03762'],
+      ['datacamp', 'datacamp'],
+      ['arxiv1906', '1906.06821'],
+      ['illustrated', 'Illustrated Transformer'],
+      ['openmlsys', 'openmlsys'],
+      ['signedToken', 'SIGNED_SECRET_TOKEN'],
+      ['privateFrag', 'private-frag'],
     ];
     for (const [key, term] of terms) {
       const res = await pf.search(term);
@@ -152,4 +187,21 @@ test('真实 Pagefind 构建生成单一 zh-cn 单库索引，中英文混检精
   assert.ok(searchResults.committee?.some(hit => hit.url === '/share/bilingual-zh' && hit.excerpt.includes('<mark>')));
   assert.equal(searchResults.draft?.length, 0);
   assert.equal(searchResults.retracted?.length, 0);
+  for (const key of ['arxiv1706', 'datacamp', 'arxiv1906', 'illustrated', 'openmlsys'] as const) {
+    assert.ok(
+      searchResults[key]?.some(hit => hit.url === '/blog/ref-search-sample' && hit.excerpt.includes('<mark>')),
+      `真实 Pagefind 检索 ${key} 未命中目标文献或摘要缺少高亮`,
+    );
+  }
+  for (const forbidden of ['signedToken', 'privateFrag'] as const) {
+    assert.equal(searchResults[forbidden]?.length, 0, `不得索引敏感查询参数或片段: ${forbidden}`);
+  }
+  assert.deepEqual(
+    extractPublicLinkSearchTerms([
+      'https://secretuser:secretpass@private.example.invalid/pdf/1706.03762',
+      'https://localhost:3000/secret',
+    ]),
+    [],
+    '带凭据或本机地址必须被检索词提取器彻底丢弃',
+  );
 });

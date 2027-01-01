@@ -403,6 +403,7 @@ function SearchDialogBody({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    title="Clear search"
                     className="h-7 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
                     onClick={() => {
                       setQuery('');
@@ -417,6 +418,7 @@ function SearchDialogBody({
                   variant="ghost"
                   size="icon"
                   className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                  title={labels.close}
                   aria-label={labels.close}
                   onClick={closeDialog}
                 >

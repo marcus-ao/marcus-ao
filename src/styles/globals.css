@@ -4,6 +4,8 @@
 /* 与响应式图片的 sizes 保持一致，断点本身使用较窄的布局。 */
 @custom-variant compact (@media (max-width: 768px));
 @custom-variant narrow (@media (max-width: 480px));
+/* 仅用于文章页目录独立切换为顶部折叠，避免中等视口挤压正文，不改变全站 768px 断点。 */
+@custom-variant toc-stacked (@media (max-width: 1024px));
 
 @theme inline {
   --color-background: var(--background);
@@ -341,9 +343,10 @@
 
 :root[data-theme-transition]::view-transition-new(root) {
   z-index: 2;
-  animation: theme-reveal 0.45s var(--ease-standard);
+  animation: theme-reveal 0.76s cubic-bezier(0.44, 0.06, 0.22, 1) both;
 }
 
+/* 单段连续圆形揭幕：起步柔和、中段连贯加速、末尾自然减速，避免多段曲线衔接造成的速率断层。 */
 @keyframes theme-reveal {
   from {
     clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
@@ -378,7 +381,7 @@ body {
   flex-direction: column;
   background-color: var(--background);
   color: var(--foreground);
-  transition: background-color 0.3s var(--ease-standard), color 0.3s var(--ease-standard);
+  transition: background-color 0.5s var(--ease-standard), color 0.5s var(--ease-standard);
   box-sizing: border-box;
   overflow-x: hidden;
 }

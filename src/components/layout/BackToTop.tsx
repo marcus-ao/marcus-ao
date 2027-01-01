@@ -145,6 +145,7 @@ export default function BackToTop({ label = 'Back to the top', locale }: BackToT
       onFocus={() => setHasFocus(true)}
       onBlur={() => setHasFocus(false)}
       lang={locale}
+      title="Back to top"
       aria-label={label}
       aria-hidden={!isAccessible}
       tabIndex={isAccessible ? 0 : -1}

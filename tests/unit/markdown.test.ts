@@ -525,3 +525,205 @@ test('只给开篇独立图高优先级，其他图片保留实际尺寸并延�
     assert.ok(images.every(node => attr(node, 'width') === '20' && attr(node, 'height') === '10'));
   }
 });
+
+test('开篇无标题 NOTE 标记为导语，文中无标题 NOTE 不误判，手写 HTML 无法伪造导语或注释属性', async () => {
+  const md = [
+    '> [!NOTE]',
+    '> 这是文章开篇导语。',
+    '',
+    '## 正文',
+    '',
+    '> [!NOTE]',
+    '> 这是正文中的无标题提示块，不应被当成导语。',
+    '',
+    '<div class="callout callout-note" data-callout-lead="true"><sup data-note-ref="true">9</sup></div>',
+  ].join('\n');
+  const nodes = await render(md);
+  const callouts = nodes.filter(hasClass('callout'));
+  assert.equal(callouts.length, 2);
+  assert.equal(attr(callouts[0]!, 'data-callout-lead'), 'true');
+  assert.equal(attr(callouts[1]!, 'data-callout-lead'), undefined);
+  assert.equal(nodes.filter(node => attr(node, 'data-note-ref') === 'true').length, 0);
+});
+
+test('精准区分注释角标（手写数字、方括号、空底数 LaTeX）与数学上标（含中文紧邻与强调包装 R²、Wᴼ、公式指数）', async () => {
+  const md = [
+    '测试<strong><em>序列传导</em></strong><strong><sup>1</sup></strong>、方括号<sup>[2]</sup>、公式后 $\\theta - \\gamma v_{t-1}$<sup>3</sup> 与独立公式注释 $^{4}$、$^{10}$。',
+    '',
+    '数学上标保留原样：决定系数（R<sup>2</sup>）、系数为R<sup>2</sup>、**R**<sup>2</sup>、矩阵 W<sup>O</sup>、10<sup>3</sup> 以及公式 $g_t^2 + \\beta_1^t$。',
+    '',
+    '> 1：序列传导说明。',
+    '>',
+    '> 2：即使存在同编号注释，中文紧邻与粗体包装的数学底数仍不得误标为注释。',
+    '>',
+    '> 3：公式位置说明。',
+    '>',
+    '> 4：单位不一致说明。',
+    '> 10：同段无空行相连的注释也能被正确识别。',
+  ].join('\n');
+  const nodes = await render(md);
+  const sups = nodes.filter(tag('sup'));
+  const markedSups = sups.filter(node => attr(node, 'data-note-ref') === 'true').map(text);
+  const unmarkedSups = sups.filter(node => attr(node, 'data-note-ref') !== 'true').map(text);
+  assert.deepEqual(markedSups, ['1', '[2]', '3']);
+  assert.deepEqual(unmarkedSups, ['2', '2', '2', 'O', '3']);
+
+  const katexNodes = nodes.filter(hasClass('katex'));
+  const markedKatex = katexNodes.filter(node => attr(node, 'data-note-ref') === 'true');
+  assert.equal(katexNodes.length, 4);
+  assert.equal(markedKatex.length, 2);
+  assert.deepEqual(
+    markedKatex.map(node => elements(node).filter(tag('annotation')).map(text)[0]),
+    ['^{4}', '^{10}'],
+  );
+});
+
+test('按场景区分参考资料列表、分组书目、正文/引用链接、原始地址与独立附件，防止误判与非法嵌套且保留安全检索词', async () => {
+  const rawFallback = 'https://archive.example.org/appendix/fallback.html';
+  const bodyRawUrl = 'https://spec.example.org/v1';
+  const slidePdf = 'https://slides.example.edu/course/lec6.pdf';
+  const md = [
+    '## API Reference',
+    '',
+    '[API 链接不应判为书目](https://api.example.org/v1)',
+    '',
+    '## 1. 正文段落',
+    '',
+    '行内提及 [论文链接](https://paper.example.org/pdf/1706.03762) 与原始地址 [' + bodyRawUrl + '](' + bodyRawUrl + ')。',
+    '',
+    '[**![带强调图片链接](a.webp)**](https://media.example.org/photo)',
+    '',
+    '[正文推荐 A](https://notes.example.org/posts/a/)',
+    '',
+    '[正文推荐 B](https://www.blog.example.org/tech/b/)',
+    '',
+    `> 11：[Lecture 6](${slidePdf})`,
+    '',
+    '[report.pdf](docs/report.pdf)',
+    '',
+    '[下载原文件](docs/manual.pdf)',
+    '',
+    '---',
+    '',
+    '### Reference',
+    '',
+    '[三级参考条目](https://sub.example.org/item)',
+    '',
+    '## 二、恢复正文章节',
+    '',
+    '[二级标题应退出三级参考区](https://body.example.org/after-h3)',
+    '',
+    '## 三、Conclusion & Reference',
+    '',
+    '这里是混合章节中的普通结论段落，不应被误转为参考文献列表。',
+    '',
+    '[Sample Paper](https://paper.example.org/pdf/1706.03762?sig=TOP_SECRET_QUERY#frag-secret)',
+    '',
+    '[Guide Article](https://www.datacamp.example/tutorial/sample)',
+    '',
+    `[${rawFallback}](${rawFallback})`,
+    '',
+    '\\[1\\]:<br>',
+    '[Entry One](<https://en.wiki.example/wiki/Entry_One>)<br>',
+    '[Entry Two](<https://www.grammar.example/blog/entry-two/>)',
+    '',
+    '## 附录',
+    '',
+    '[附录普通链接](https://appendix.example.org/note)',
+  ].join('\n');
+
+  const { contentHtml, text: searchable, searchKeywords } = await markdownToHtml(md);
+
+  // 0. 序列化原始输出中绝不出现 <p> 嵌套 <ul> 的非法 HTML（避免仅依赖 parse5 纠错掩盖缺陷）。
+  assert.doesNotMatch(contentHtml, /<p\b[^>]*>(?:(?!<\/p>)[\s\S])*?<ul\b/i, '原始 HTML 禁止在 <p> 内嵌套 <ul>');
+
+  const fragment = parseFragment(contentHtml);
+  const nodes = elements(fragment);
+
+  // 1. API Reference、带强调包装的图片链接、h3 参考区后的 h2 正文均不误判。
+  for (const label of ['API 链接不应判为书目', '二级标题应退出三级参考区', '附录普通链接', '正文推荐 A', '正文推荐 B', 'Lecture 6', '论文链接']) {
+    const anchor = nodes.find(node => node.tagName === 'a' && text(node) === label);
+    assert.ok(anchor, '缺少链接: ' + label);
+    assert.ok(!hasClass('content-link--reference')(anchor), `${label} 不应误判为参考文献`);
+    assert.ok(!hasClass('content-link--attachment')(anchor), `${label} 不应误判为附件`);
+  }
+  const wrappedImgLink = nodes.find(node => node.tagName === 'a' && attr(node, 'href') === 'https://media.example.org/photo');
+  assert.ok(wrappedImgLink && !hasClass('content-link')(wrappedImgLink), '带强调层图片链接必须递归排除');
+
+  // 2. 混合参考章节中的普通结论段落保留原样。
+  assert.ok(nodes.some(node => node.tagName === 'p' && text(node).includes('普通结论段落')));
+
+  // 3. 独立附件与原始技术 URL 各自精准分类，且普通 PDF 不升级为显式嵌入。
+  const attachments = nodes.filter(hasClass('content-link--attachment'));
+  assert.equal(attachments.length, 2);
+  assert.deepEqual(attachments.map(text), ['report.pdf', '下载原文件']);
+  assert.equal(attr(attachments[0]!, 'data-file-type'), undefined, '已带 .pdf 后缀的文件名不重复标注 PDF');
+  assert.equal(attr(attachments[1]!, 'data-file-type'), 'PDF');
+  assert.equal(nodes.filter(node => attr(node, 'data-embed-kind') === 'pdf').length, 0);
+
+  const rawUrls = nodes.filter(hasClass('content-link--url'));
+  assert.equal(rawUrls.length, 1);
+  assert.equal(text(rawUrls[0]!), bodyRawUrl);
+
+  // 4. 文末参考列表与分组书目（[1]:）正确生成语义列表、去 www. 来源域名与未核实裸 URL 单色兜底。
+  const refLists = nodes.filter(hasClass('content-reference-list'));
+  assert.equal(refLists.length, 3);
+  const refGroups = nodes.filter(hasClass('content-reference-group'));
+  assert.equal(refGroups.length, 1);
+  assert.equal(text(elements(refGroups[0]!).find(hasClass('content-reference-group-label'))!), '[1]:');
+
+  const refLinks = nodes.filter(hasClass('content-link--reference'));
+  assert.equal(refLinks.length, 6);
+  assert.deepEqual(
+    refLinks.map(link => text(elements(link).find(hasClass('content-link-title'))!)),
+    ['三级参考条目', 'Sample Paper', 'Guide Article', rawFallback, 'Entry One', 'Entry Two'],
+  );
+  const sources = refLinks.map(link => {
+    const src = elements(link).find(hasClass('content-link-source'));
+    return src ? text(src) : null;
+  });
+  assert.deepEqual(sources, ['sub.example.org', 'paper.example.org', 'datacamp.example', null, 'en.wiki.example', 'grammar.example']);
+  assert.ok(hasClass('content-link--raw')(refLinks[3]!), '未核实裸 URL 应走单色兜底且不重复域名');
+
+  // 5. 派生来源域名不得污染正文文本，但独立 searchKeywords 保留安全域名与论文编号且剔除查询参数与片段。
+  assert.ok(searchable.includes('Sample Paper'));
+  assert.ok(searchable.includes(rawFallback));
+  assert.ok(!searchable.includes('datacamp.example'));
+  assert.ok(!searchable.includes('en.wiki.example'));
+  assert.ok(searchKeywords.includes('1706.03762'));
+  assert.ok(searchKeywords.includes('datacamp.example'));
+  assert.ok(!searchKeywords.some(term => term.includes('TOP_SECRET_QUERY') || term.includes('frag-secret')));
+});
+
+test('参考文献结构转换无损保留段落、分组与列表上的清洗后锚点 ID，冲突时保留原结构', async () => {
+  const md = [
+    '[跳单条](#single-ref) [跳二号](#second-ref) [跳分组](#group-ref) [跳列表](#list-p-ref) [跳冲突项](#li-id) [跳冲突段](#p-id)',
+    '',
+    '## Reference',
+    '',
+    '<p id="single-ref"><a href="https://one.example.org">目标一</a></p>',
+    '',
+    '<p id="second-ref"><a href="https://two.example.org">目标二</a></p>',
+    '',
+    '<p id="group-ref">[1]:<br><a href="https://three.example.org">分组目标</a></p>',
+    '',
+    '<ul><li><p id="list-p-ref"><a href="https://four.example.org">宽松列表迁移</a></p></li></ul>',
+    '',
+    '<ul><li id="li-id"><p id="p-id"><a href="https://five.example.org">双 ID 冲突保原样</a></p></li></ul>',
+  ].join('\n');
+
+  const { contentHtml, ids, links } = await markdownToHtml(md);
+  for (const expectedId of [
+    'user-content-single-ref',
+    'user-content-second-ref',
+    'user-content-group-ref',
+    'user-content-list-p-ref',
+    'user-content-li-id',
+    'user-content-p-id',
+  ]) {
+    assert.ok(ids.includes(expectedId), '缺失保留的锚点 ID: ' + expectedId);
+    assert.ok(links.includes('#' + expectedId), '站内锚点未对齐到清洗后 ID: ' + expectedId);
+  }
+  const nodes = elements(parseFragment(contentHtml));
+  assert.equal(nodes.filter(hasClass('content-link--reference')).length, 4, '无冲突条目正常转为参考文献，双 ID 冲突列表保留原结构');
+});

@@ -8,18 +8,33 @@ export type CodeBlockLabels = {
   copyAria: string;
   copyFailed: string;
   copyFailedAria: string;
+  /** 整站小组件鼠标悬浮提示统一采用英文。 */
+  copyTitle: string;
+  copiedTitle: string;
+  copyFailedTitle: string;
   expand: string;
   expandAria: string;
   expandLines: (count: number) => string;
   lineCount: (count: number) => string;
   wrap: string;
   unwrap: string;
+  wrapTitle: string;
+  unwrapTitle: string;
   wrapAria: string;
 };
+
+const TOOLTIP_EN = {
+  copyTitle: 'Copy',
+  copiedTitle: 'Copied',
+  copyFailedTitle: 'Copy failed',
+  wrapTitle: 'Wrap lines',
+  unwrapTitle: 'No wrap',
+} as const;
 
 export function getCodeBlockLabels(locale = 'en'): CodeBlockLabels {
   if (locale.toLowerCase().startsWith('zh')) {
     return {
+      ...TOOLTIP_EN,
       code: '代码',
       collapse: '收起代码',
       collapseAria: '收起代码块',
@@ -40,6 +55,7 @@ export function getCodeBlockLabels(locale = 'en'): CodeBlockLabels {
   }
 
   return {
+    ...TOOLTIP_EN,
     code: 'Code',
     collapse: 'Collapse code',
     collapseAria: 'Collapse code block',
