@@ -272,7 +272,7 @@ $$
 \theta_{t+1} = \theta_t - \frac{\eta} {\sqrt{E[g^2]_t + \epsilon}} \cdot g_t
 $$
 
-> 11：[https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf)
+> 11：[Neural Networks for Machine Learning: Lecture 6 (Geoffrey Hinton)](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf)
 
 ---
 
@@ -312,12 +312,12 @@ $$
 
 ## 三、Conclusion & Reference
 
-[https://arxiv.org/abs/1609.04747](https://arxiv.org/abs/1609.04747)
+[An overview of gradient descent optimization algorithms](https://arxiv.org/abs/1609.04747)
 
-[https://arxiv.org/abs/1906.06821](https://arxiv.org/abs/1906.06821)
+[A Survey of Optimization Methods from a Machine Learning Perspective](https://arxiv.org/abs/1906.06821)
 
-[https://cs231n.github.io/neural-networks-3/](https://cs231n.github.io/neural-networks-3/)
+[CS231n: Neural Networks Part 3: Learning and Evaluation](https://cs231n.github.io/neural-networks-3/)
 
-[https://zh.d2l.ai/chapter_optimization/index.html](https://zh.d2l.ai/chapter_optimization/index.html)
+[9 优化算法 – 动手学深度学习](https://zh.d2l.ai/chapter_optimization/index.html)
 
-[https://zhuanlan.zhihu.com/p/32230623](https://zhuanlan.zhihu.com/p/32230623)
+[一个框架看懂优化算法之异同 SGD/AdaGrad/Adam](https://zhuanlan.zhihu.com/p/32230623)

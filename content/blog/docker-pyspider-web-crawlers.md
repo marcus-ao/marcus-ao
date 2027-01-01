@@ -248,4 +248,4 @@ Pyspider的架构主要分为调度器（Scheduler）、抓取器（Fetcher）�
 ---
 
 > 给自己挖个坑：择日把某工管院的网页给爬了😈哈哈哈哈哈敬请期待……
-> [https://glxy.gdut.edu.cn/index.htm](https://glxy.gdut.edu.cn/index.htm)
+> [广东工业大学管理学院](https://glxy.gdut.edu.cn/index.htm)

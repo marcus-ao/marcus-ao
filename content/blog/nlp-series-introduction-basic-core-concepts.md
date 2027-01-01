@@ -1139,22 +1139,22 @@ locale: "zh-CN"
 ## Reference
 
 \[1\]:<br>
-[https://en.wikipedia.org/wiki/Morphology\_(linguistics)](<https://en.wikipedia.org/wiki/Morphology_(linguistics)>)<br>
-[https://en.wikipedia.org/wiki/Inflection](<https://en.wikipedia.org/wiki/Inflection>)<br>
-[https://www.grammarly.com/blog/grammar/morphology/](<https://www.grammarly.com/blog/grammar/morphology/>)
+[Morphology (linguistics)](<https://en.wikipedia.org/wiki/Morphology_(linguistics)>)<br>
+[Inflection](<https://en.wikipedia.org/wiki/Inflection>)<br>
+[What Is Morphology in Writing?](<https://www.grammarly.com/blog/grammar/morphology/>)
 
 \[2\]:<br>
-[https://en.wikipedia.org/wiki/Syntax](<https://en.wikipedia.org/wiki/Syntax>)<br>
-[https://www.grammarly.com/blog/grammar/syntax/](<https://www.grammarly.com/blog/grammar/syntax/>)
+[Syntax](<https://en.wikipedia.org/wiki/Syntax>)<br>
+[What Is Syntax? Learn the Meaning and Rules, With Examples](<https://www.grammarly.com/blog/grammar/syntax/>)
 
 \[3\]:<br>
-[https://en.wikipedia.org/wiki/Semantics](<https://en.wikipedia.org/wiki/Semantics>)<br>
-[https://www.dataversity.net/brief-history-semantics/](<https://www.dataversity.net/brief-history-semantics/>)
+[Semantics](<https://en.wikipedia.org/wiki/Semantics>)<br>
+[A Brief History of Semantics](<https://www.dataversity.net/brief-history-semantics/>)
 
 \[4\]:<br>
-[https://en.wikipedia.org/wiki/Pragmatics](<https://en.wikipedia.org/wiki/Pragmatics>)<br>
-[https://www.britannica.com/science/pragmatics](<https://www.britannica.com/science/pragmatics>)<br>
-[https://www.sheffield.ac.uk/linguistics/home/all-about-linguistics/about-website/branches-linguistics/pragmatics/what-pragmatics](<https://www.sheffield.ac.uk/linguistics/home/all-about-linguistics/about-website/branches-linguistics/pragmatics/what-pragmatics>)
+[Pragmatics](<https://en.wikipedia.org/wiki/Pragmatics>)<br>
+[Pragmatics](<https://www.britannica.com/science/pragmatics>)<br>
+[What is pragmatics?](<https://www.sheffield.ac.uk/linguistics/home/all-about-linguistics/about-website/branches-linguistics/pragmatics/what-pragmatics>)
 
 \[5\]:<br>
 [\[日\] 成濑伸也, 杉山周至. 图解机器学习算法\[M\]. 北京: 人民邮电出版社, 2019.](<https://book.douban.com/subject/35489302/>)

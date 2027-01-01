@@ -412,12 +412,12 @@ with torch.no_grad():
 
 ## 4. Reference
 
-[https://arxiv.org/pdf/1706.03762](<https://arxiv.org/pdf/1706.03762>)
+[Attention Is All You Need](<https://arxiv.org/pdf/1706.03762>)
 
-[https://www.datacamp.com/tutorial/how-transformers-work](<https://www.datacamp.com/tutorial/how-transformers-work>)
+[How Transformers Work: The Transformer Architecture Explained](<https://www.datacamp.com/tutorial/how-transformers-work>)
 
-[https://jalammar.github.io/illustrated-transformer/](<https://jalammar.github.io/illustrated-transformer/>)
+[The Illustrated Transformer](<https://jalammar.github.io/illustrated-transformer/>)
 
-[https://www.datacamp.com/tutorial/building-a-transformer-with-py-torch](<https://www.datacamp.com/tutorial/building-a-transformer-with-py-torch>)
+[Transformer Model Tutorial in PyTorch: From Theory to Code](<https://www.datacamp.com/tutorial/building-a-transformer-with-py-torch>)
 
-[https://openai.com/index/introducing-text-and-code-embeddings](<https://openai.com/index/introducing-text-and-code-embeddings>)
+[Introducing text and code embeddings](<https://openai.com/index/introducing-text-and-code-embeddings>)

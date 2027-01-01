@@ -67,7 +67,7 @@ $$
 
 有了损失函数，我们便可以得到神经网络在每一次训练中的误差大小是多少（也就是可以得到损失值），根据误差大小与我们的期望之间的差异来对网络使用优化方法进行优化（即使用优化方法来更新模型参数），不断重复上述过程从而得到效果较好的模型参数，在这里我们最常用的优化方法就是梯度下降法（Gradient Descent）。
 
-如果对梯度下降不熟的朋友可以先看一下这篇故事类的博客简单理解一下：[https://uegeek.com/171222DLN6-GradientDescent.html](https://uegeek.com/171222DLN6-GradientDescent.html)
+如果对梯度下降不熟的朋友可以先看一下这篇故事类的博客简单理解一下：[DL笔记：梯度下降 Gradient Descent](https://uegeek.com/171222DLN6-GradientDescent.html)
 
 如右图所示，一开始的时候模型的参数$w$是随机选取的，然后求出损失值对参数的偏导数$\frac{\partial L}{\partial w}$，通过反复迭代$w := w - \alpha \frac{\partial L}{\partial w}$来完成优化，其中$α$是用来控制优化幅度的学习率（Learning Rate）。在实践中，梯度下降最终得到的最小值极有可能是一个局部最小值而不是全局最小值，但是神经网络自身能够提供充足的数据表达能力，所以局部最小值一般可以比较接近全局最小值，损失值也会相应的小（由于通常情况下会存在多个局部最小值，我们往往更新不到全局最优解）。
 
@@ -129,9 +129,9 @@ $$
 
 对于反向传播和前向传播之前的差别以及反向传播的高效性，以下这篇博客写的很好：
 
-[https://colah.github.io/posts/2015-08-Backprop/](https://colah.github.io/posts/2015-08-Backprop/)
+[Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/)
 
-[https://www.vectorexplore.com/tech/backpropagation/](https://www.vectorexplore.com/tech/backpropagation/)
+[深度学习反向传播（Backpropagation）详解：图示 + 数学原理 + 代码](https://www.vectorexplore.com/tech/backpropagation/)
 
 现在我们还有一个问题需要解决，那就是梯度下降时每更新一次参数，网络都需要计算一次当前参数下的损失值，当数据集很大的时候，如果每次更新都使用整个训练集来计算损失值的话计算量会变得十分巨大，这会导致模型的训练时间大大加长。为了减少计算量，我们使用随机梯度下降（Stochastic Gradient Descent，SGD）的方法来计算损失值。
 
@@ -262,10 +262,10 @@ print(nn.forward(inputs))
 
 ## **Reference**
 
-[https://www.cs.cmu.edu/~aarti/Class/10315_Spring22/315S22_Rec6.pdf](https://www.cs.cmu.edu/~aarti/Class/10315_Spring22/315S22_Rec6.pdf)
+[CMU 10-315: Introduction to Computation Graphs](https://www.cs.cmu.edu/~aarti/Class/10315_Spring22/315S22_Rec6.pdf)
 
-[https://www.geeksforgeeks.org/computational-graphs-in-deep-learning/](https://www.geeksforgeeks.org/computational-graphs-in-deep-learning/)
+[Computational Graphs in Deep Learning](https://www.geeksforgeeks.org/computational-graphs-in-deep-learning/)
 
-[https://simple-english-machine-learning.readthedocs.io/en/latest/neural-networks/computational-graphs.html](https://simple-english-machine-learning.readthedocs.io/en/latest/neural-networks/computational-graphs.html)
+[Computational graphs and gradient flows](https://simple-english-machine-learning.readthedocs.io/en/latest/neural-networks/computational-graphs.html)
 
 [https://openmlsys.github.io/appendix_machine_learning_introduction/gradient_descent.html](https://openmlsys.github.io/appendix_machine_learning_introduction/gradient_descent.html)
